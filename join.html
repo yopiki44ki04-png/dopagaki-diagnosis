@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <meta name="google-adsense-account" content="ca-pub-7028908899982697">
+  <title>グループ招待｜ドパガキ使用時間バトル</title>
+  <style>
+    *{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;background:#180840;color:#fff;min-height:100vh;display:grid;place-items:center;padding:24px}
+    main{width:min(100%,480px);background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.18);border-radius:28px;padding:32px 24px;text-align:center;box-shadow:0 24px 70px rgba(0,0,0,.35)}
+    h1{font-size:30px;line-height:1.25;margin:12px 0}.lead{color:#ddd6fe;line-height:1.8}.icon{font-size:56px}
+    .code{font-size:34px;font-weight:900;letter-spacing:.18em;background:rgba(0,0,0,.25);border-radius:16px;padding:16px 8px;margin:24px 0 12px;word-break:break-all}
+    .button{display:block;background:#f59e0b;color:#1c1005;text-decoration:none;font-weight:900;font-size:18px;border-radius:999px;padding:17px 20px;margin-top:20px}
+    .button[aria-disabled="true"]{opacity:.45;pointer-events:none}.sub{font-size:13px;color:#c4b5fd;line-height:1.7;margin-top:18px}
+    button.copy{background:transparent;color:#fff;border:1px solid rgba(255,255,255,.35);border-radius:999px;padding:10px 18px;font-weight:700}
+  </style>
+</head>
+<body>
+  <main>
+    <div class="icon" aria-hidden="true">🧠🔥</div>
+    <h1>ドパガキ使用時間バトル<br>グループ招待</h1>
+    <p class="lead">使用時間が長いほど上位になるランキングに招待されています。</p>
+    <div class="code" id="code">------</div>
+    <button class="copy" id="copy" type="button">招待コードをコピー</button>
+    <a class="button" id="openApp" href="#" aria-disabled="true">アプリで参加する</a>
+    <p class="sub" id="note">アプリが開かない場合は、ドパガキ使用時間バトルをインストールしてから、このリンクをもう一度開いてください。設定タブに招待コードを入力しても参加できます。</p>
+  </main>
+  <script>
+    (() => {
+      const params = new URLSearchParams(location.search);
+      const code = (params.get("code") || params.get("inviteCode") || params.get("invite") || "")
+        .trim().toUpperCase().replace(/[\s-]/g, "");
+      const serverRaw = params.get("server") || params.get("serverUrl") || params.get("url") || "";
+      let server = "";
+      try {
+        const url = new URL(serverRaw);
+        if ((url.protocol === "http:" || url.protocol === "https:") && !url.username && !url.password) {
+          server = url.origin + url.pathname.replace(/\/+$/, "");
+        }
+      } catch (_) {}
+      const validCode = /^[A-Z0-9]{4,12}$/.test(code);
+      const codeEl = document.getElementById("code");
+      const openApp = document.getElementById("openApp");
+      const note = document.getElementById("note");
+      codeEl.textContent = validCode ? code : "無効な招待";
+      if (validCode && server) {
+        const appParams = new URLSearchParams({ server, code });
+        openApp.href = "screentime://settings?" + appParams.toString();
+        openApp.removeAttribute("aria-disabled");
+      } else {
+        note.textContent = "招待リンクが壊れている可能性があります。送ってくれた人に、もう一度招待リンクを送ってもらってください。";
+      }
+      document.getElementById("copy").addEventListener("click", async (event) => {
+        if (!validCode) return;
+        try {
+          await navigator.clipboard.writeText(code);
+          event.currentTarget.textContent = "コピーしました";
+        } catch (_) {
+          event.currentTarget.textContent = code;
+        }
+      });
+    })();
+  </script>
+</body>
+</html>
