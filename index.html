@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ドパガキ診断｜8問でタイプ判定</title>
+<meta name="description" content="簡単な8問に答えるだけ。あなたのドパガキタイプ、スコア、ランクを診断。">
+<meta property="og:title" content="ドパガキ診断">
+<meta property="og:description" content="8問で、あなたのドパガキタイプがバレる。">
+<meta property="og:type" content="website">
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,"Hiragino Sans","Noto Sans JP",sans-serif;background:#0b0714;color:#fff}
+a{color:#67e8f9}.wrap{max-width:760px;margin:auto;padding:20px 16px 48px}
+.hero{text-align:center;padding:28px 8px 18px}.badge{display:inline-block;padding:6px 12px;border:1px solid #f472b6;border-radius:999px;color:#f9a8d4;font-weight:800;font-size:13px}
+h1{font-size:clamp(38px,10vw,68px);line-height:1.05;margin:14px 0 8px}.pink{color:#ff2e88}.yellow{color:#facc15}
+.lead{color:#d6d3e6;font-size:17px;line-height:1.7}.ad{margin:22px 0;border:1px dashed #554b70;background:#120c22;color:#a99fc4;border-radius:16px;min-height:90px;display:grid;place-items:center;text-align:center;padding:14px;font-weight:700}
+.ad small{display:block;font-weight:400;margin-top:4px;font-size:12px}
+.ad-label{display:block;font-size:11px;letter-spacing:.18em;color:#776d99;font-weight:400;margin-bottom:4px}
+.ad-result{display:none;min-height:250px}
+.ad-result.show{display:grid}
+@media(min-width:700px){.ad-top{min-height:90px}.ad-bottom{min-height:90px}}.card{background:#171126;border:1px solid #33265c;border-radius:24px;padding:20px;margin:18px 0;box-shadow:0 18px 50px #0008}
+h2{margin:0 0 6px;font-size:24px}.sub{color:#bdb5d6;line-height:1.6;margin:0 0 16px}
+.progress{height:12px;background:#090613;border-radius:999px;overflow:hidden;margin:14px 0 8px}.progress i{display:block;height:100%;width:0;background:linear-gradient(90deg,#22d3ee,#ff2e88);transition:width .35s}
+.qmeta{display:flex;justify-content:space-between;color:#a99fc4;font-weight:800;font-size:14px}
+.question{font-size:clamp(24px,6vw,34px);font-weight:1000;line-height:1.35;margin:18px 0}
+.choices{display:grid;gap:12px}.choice{width:100%;text-align:left;border:1px solid #45336f;border-radius:18px;padding:17px 18px;font-size:18px;font-weight:900;cursor:pointer;background:#0f0a1f;color:#fff;transition:.15s}
+.choice:hover,.choice:focus{border-color:#ff2e88;background:#241a45;transform:translateY(-1px)}
+button{width:100%;border:0;border-radius:18px;padding:18px;font-size:20px;font-weight:900;cursor:pointer;background:linear-gradient(90deg,#ff2e88,#f59e0b);color:#fff;box-shadow:0 10px 30px #ff2e8855}
+.secondary{background:#241a45;box-shadow:none;font-size:16px;padding:14px;margin-top:10px}
+#result{display:none;text-align:center}.rank{font-size:86px;font-weight:1000;line-height:1;color:#facc15;text-shadow:0 0 28px #f59e0b88}
+.type{font-size:clamp(30px,8vw,48px);font-weight:1000;margin:8px}.score{font-size:22px;font-weight:900}.desc{color:#ddd6f3;line-height:1.8}
+.bars{text-align:left;margin:22px 0}.barrow{margin:14px 0}.barlabel{display:flex;justify-content:space-between;font-weight:800;margin-bottom:6px}
+.track{height:14px;background:#090613;border-radius:999px;overflow:hidden}.fill{height:100%;width:0;border-radius:999px;background:linear-gradient(90deg,#22d3ee,#ff2e88);transition:width .7s}
+.evidence{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:18px 0}.ev{background:#0f0a1f;border-radius:14px;padding:12px}.ev b{font-size:19px;display:block}.ev span{color:#a99fc4;font-size:12px}
+.rx{background:#241a45;border-radius:16px;padding:16px;line-height:1.7;text-align:left}.note{color:#8f86ad;font-size:13px;line-height:1.7;text-align:center}
+</style>
+<!-- Google AdSense: 審査通過後、ここに AdSense のスクリプトを貼る -->
+</head>
+<body><main class="wrap">
+<section class="hero">
+<span class="badge">簡単8問・約30秒</span>
+<h1>ドパガキ<span class="pink">診断</span></h1>
+<p class="lead">当てはまるものを選ぶだけ。<br>あなたのタイプ、スコア、ランクがバレる。</p>
+</section>
+
+<!-- 広告枠1/3: ヒーロー下・診断前。選択肢ボタンとは離して誤クリックを避ける -->
+<div class="ad ad-top" aria-label="広告"><span><span class="ad-label">広告</span>広告枠（上部）<small>AdSense 承認後にここへ広告コードを設置</small></span></div>
+
+<section class="card" id="quiz">
+<div class="qmeta"><span id="qCount">Q1 / 8</span><span id="qHint">直感でOK</span></div>
+<div class="progress"><i id="progressBar"></i></div>
+<div class="question" id="question"></div>
+<div class="choices" id="choices"></div>
+<button class="secondary" id="back">ひとつ戻る</button>
+</section>
+
+<section class="card" id="result" aria-live="polite">
+<div class="rank" id="rank">S</div>
+<div class="type" id="type"></div>
+<div class="score"><span id="score"></span>点</div>
+<p class="desc" id="desc"></p>
+<div class="evidence">
+<div class="ev"><b id="evMain">-</b><span>一番強い傾向</span></div>
+<div class="ev"><b id="evTime">-</b><span>スマホ時間の目安</span></div>
+<div class="ev"><b id="evWeak">-</b><span>弱点</span></div>
+</div>
+<div class="bars" id="bars"></div>
+<div class="rx"><b>今日の処方箋</b><br><span id="rx"></span></div>
+<button class="secondary" id="share">結果をシェア／コピー</button>
+<button class="secondary" id="again">もう一度診断</button>
+</section>
+
+<!-- 広告枠2/3: 結果表示後にだけ出す（診断中は非表示）。結果を見る条件にはしない（AdSenseの誘導違反回避）。
+     AdSense導入時は、表示したタイミングで (adsbygoogle=window.adsbygoogle||[]).push({}) すること -->
+<div class="ad ad-result" id="adResult" aria-label="広告"><span><span class="ad-label">広告</span>広告枠（結果下）<small>AdSense 承認後にここへ広告コードを設置</small></span></div>
+
+<section class="card">
+<h2>ドパガキ使用時間バトル</h2>
+<p class="sub">アプリ版は使用時間を自動検知して、多いほど上位のランキングで競える。DOPA SLOT／DOPA CHAINも搭載予定。</p>
+<button class="secondary" onclick="alert('公開URLが決まったらここにリンクします')">アプリを見る</button>
+</section>
+
+<!-- 広告枠3/3: ページ最下部。ここまで読んだ人向けの控えめな枠 -->
+<div class="ad ad-bottom" aria-label="広告"><span><span class="ad-label">広告</span>広告枠（下部）<small>AdSense 承認後にここへ広告コードを設置</small></span></div>
+
+<p class="note">※エンタメ診断です。医学的な診断ではありません。回答はこのページ内だけで計算し、送信しません。<br>
+<a href="privacy.html">プライバシーポリシー</a></p>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+// cat: video/sns/game/info/music/study/other, power: ドパ強度, focus: 没入, switch: 切替
+const questions=[
+{q:'今日、スマホをどれくらい使った？',choices:[
+ {t:'1時間未満',power:0,time:'1時間未満'},
+ {t:'1〜3時間',power:2,time:'1〜3時間'},
+ {t:'3〜6時間',power:4,time:'3〜6時間'},
+ {t:'6時間以上',power:6,time:'6時間以上'}]},
+{q:'一番長く見てしまうのは？',choices:[
+ {t:'動画・ショート',cat:'video',power:3,focus:2},
+ {t:'SNS・メッセージ',cat:'sns',power:3,switch:2},
+ {t:'ゲーム',cat:'game',power:3,focus:3},
+ {t:'調べもの・ニュース',cat:'info',power:2,switch:1}]},
+{q:'寝る前「あと5分だけ」は？',choices:[
+ {t:'ほぼない',cat:'study',power:0},
+ {t:'たまに10分くらい',power:2},
+ {t:'気づけば1時間',cat:'video',power:5,focus:2},
+ {t:'毎晩バトルしてる',cat:'video',power:6,focus:3}]},
+{q:'通知が来たら？',choices:[
+ {t:'後でまとめて見る',cat:'study',power:0},
+ {t:'気になるけど我慢できる',power:1},
+ {t:'すぐ開く',cat:'sns',power:4,switch:3},
+ {t:'通知がなくても開く',cat:'sns',power:6,switch:4}]},
+{q:'ゲームや動画をやめるタイミングは？',choices:[
+ {t:'決めた時間でやめられる',cat:'study',power:0},
+ {t:'キリのいい所まで',power:2,focus:1},
+ {t:'「あと1回」が続く',cat:'game',power:5,focus:3},
+ {t:'電池が切れるまで',cat:'game',power:6,focus:4}]},
+{q:'調べものを始めたら？',choices:[
+ {t:'目的を終えたら閉じる',cat:'study',power:0},
+ {t:'少し脱線する',cat:'info',power:2,switch:1},
+ {t:'関連動画・記事を巡る',cat:'info',power:4,switch:3},
+ {t:'何を調べてたか忘れる',cat:'other',power:6,switch:4}]},
+{q:'音や音楽がないと？',choices:[
+ {t:'平気',power:0},
+ {t:'少し寂しい',cat:'music',power:1},
+ {t:'BGMがないと集中できない',cat:'music',power:3,focus:1},
+ {t:'常に何か流してる',cat:'music',power:5,focus:2}]},
+{q:'スマホを置いて勉強・作業できる？',choices:[
+ {t:'普通にできる',cat:'study',power:0},
+ {t:'30分くらいなら',power:1},
+ {t:'5分で触りたくなる',power:4,switch:2},
+ {t:'置いた場所に戻ってしまう',power:6,switch:3}]}
+];
+const types={
+video:{name:'無限スクロール型',desc:'気づけば次の動画。指が勝手にスクロールして、時間が溶けるタイプ。',rx:'寝る30分前はスマホを別の部屋へ。動画アプリはホーム画面から消す。',weak:'あと1本'},
+sns:{name:'通知反射型',desc:'通知が来たら即反応。用もないのに開いてしまうタイプ。',rx:'通知を重要アプリだけに絞る。SNSはフォルダの奥へ。',weak:'通知'},
+game:{name:'周回没入型',desc:'あと1試合が止まらない。没入すると周りが見えなくなるタイプ。',rx:'始める前に終了時刻を決める。タイマーが鳴ったら即セーブ。',weak:'あと1試合'},
+info:{name:'情報沼型',desc:'調べものから脱線して、気づけば情報の沼にいるタイプ。',rx:'調べる目的を1行書いてから開く。終わったらタブを全部閉じる。',weak:'脱線'},
+music:{name:'音圧依存型',desc:'音がないと落ち着かない。BGMと一緒にドパが回るタイプ。',rx:'歌詞なしBGMを味方に。作業用プレイリストを固定する。',weak:'無音'},
+study:{name:'理性残存型',desc:'刺激に流されず、目的を持って使えているタイプ。',rx:'その調子。スマホは机から離して、集中を守ろう。',weak:'油断'},
+other:{name:'正体不明型',desc:'何に時間を使ったか分からない。それ自体がドパの証拠。',rx:'まず使用状況を見て、正体を突き止めよう。',weak:'記憶なし'}};
+let step=0;const answers=[];
+function render(){
+ const item=questions[step];
+ $('qCount').textContent=`Q${step+1} / ${questions.length}`;
+ $('progressBar').style.width=(step/questions.length*100)+'%';
+ $('question').textContent=item.q;
+ $('back').style.display=step?'block':'none';
+ $('choices').innerHTML='';
+ item.choices.forEach(c=>{
+  const b=document.createElement('button');b.className='choice';b.textContent=c.t;
+  b.onclick=()=>{answers[step]=c;step++;step<questions.length?render():finish();};
+  $('choices').appendChild(b);
+ });
+}
+$('back').onclick=()=>{if(step>0){step--;render();}};
+let lastText='';
+function finish(){
+ $('progressBar').style.width='100%';
+ const catScore={video:0,sns:0,game:0,info:0,music:0,study:0,other:0};
+ let power=0,focus=0,sw=0,time='-';
+ answers.forEach(a=>{power+=a.power||0;focus+=a.focus||0;sw+=a.switch||0;
+  if(a.cat)catScore[a.cat]+=a.power||1;if(a.time)time=a.time;});
+ const sorted=Object.entries(catScore).sort((a,b)=>b[1]-a[1]);
+ const stimCats=sorted.filter(([c,v])=>['video','sns','game'].includes(c)&&v>=5);
+ let key=sorted[0][1]>0?sorted[0][0]:'study';
+ let info=types[key];
+ if(stimCats.length>=3){info={name:'全方位ドパ型',desc:'動画もSNSもゲームも全部いく。刺激のフルコース。',rx:'一番強いカテゴリを1つだけ封印して、穴を1つ作ろう。',weak:'全部'};}
+ if(power<=3){info={name:'未覚醒型',desc:'ドパはまだ眠っている。かなり理性が残っている。',rx:'その調子。寝る前のスマホだけ守れば完璧。',weak:'ほぼなし'};}
+ // 最大power合計は約41。0〜100へ変換し、理性回答が多いほど下げる
+ let score=Math.round(Math.max(0,Math.min(100,power/41*100-(catScore.study?4:0))));
+ const rank=score>=85?'S':score>=70?'A':score>=55?'B':score>=40?'C':'D';
+ $('rank').textContent=rank;$('type').textContent=info.name;$('score').textContent=score;
+ $('desc').textContent=info.desc;$('rx').textContent=info.rx;
+ $('evMain').textContent=info.name;$('evTime').textContent=time;$('evWeak').textContent=info.weak;
+ const bars=[['刺激欲求',score],['没入度',Math.min(100,focus/12*100)],['切替衝動',Math.min(100,sw/15*100)],['理性残存',100-score]];
+ $('bars').innerHTML=bars.map(([n,x])=>`<div class="barrow"><div class="barlabel"><span>${n}</span><span>${Math.round(x)}</span></div><div class="track"><div class="fill" style="width:${x}%"></div></div></div>`).join('');
+ lastText=`ドパガキ診断の結果は「${info.name}」${rank}ランク${score}点。あなたのタイプは？ #ドパガキ診断 #ドパガキ使用時間バトル`;
+ $('quiz').style.display='none';$('result').style.display='block';$('adResult').classList.add('show');
+ $('result').scrollIntoView({behavior:'smooth'});
+}
+$('share').onclick=async()=>{try{if(navigator.share){await navigator.share({title:'ドパガキ診断',text:lastText,url:location.href});}
+else{await navigator.clipboard.writeText(lastText+' '+location.href);alert('結果をコピーしたよ');}}catch(e){}};
+$('again').onclick=()=>{step=0;answers.length=0;$('result').style.display='none';$('adResult').classList.remove('show');$('quiz').style.display='block';render();window.scrollTo({top:0,behavior:'smooth'});};
+render();
+</script>
+</body></html>
