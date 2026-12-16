@@ -1,0 +1,969 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>DOPA SLOT</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#07021a;color:#fff;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;touch-action:none;overscroll-behavior:none;user-select:none;-webkit-user-select:none}
+body{background:radial-gradient(circle at 50% 22%,rgba(255,0,85,.34),transparent 46%),radial-gradient(circle at 85% 85%,rgba(0,194,255,.26),transparent 45%),linear-gradient(180deg,#12042e,#07021a 70%)}
+body.fever{background:radial-gradient(circle at 50% 30%,rgba(255,214,0,.45),transparent 52%),radial-gradient(circle at 15% 85%,rgba(255,0,128,.4),transparent 48%),linear-gradient(180deg,#2a0530,#0a0218 72%)}
+#app{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;padding:calc(10px + env(safe-area-inset-top)) 14px calc(14px + env(safe-area-inset-bottom));gap:10px}
+#app.shake{animation:shake .45s linear}
+@keyframes shake{0%,100%{transform:translate(0,0)}15%{transform:translate(-9px,4px)}30%{transform:translate(8px,-5px)}45%{transform:translate(-7px,-3px)}60%{transform:translate(6px,4px)}75%{transform:translate(-4px,2px)}90%{transform:translate(3px,-1px)}}
+#flash{position:fixed;inset:0;background:#fff;opacity:0;pointer-events:none;z-index:8}
+#flash.go{animation:flash .38s ease-out}
+#blackout{position:fixed;inset:0;background:#000;opacity:0;pointer-events:none;z-index:8}
+#redflash{position:fixed;inset:0;background:radial-gradient(circle,rgba(255,0,0,.25),rgba(255,0,0,.92));opacity:0;pointer-events:none;z-index:9}
+#redflash.go{animation:redFlash .9s ease-out}
+@keyframes redFlash{0%{opacity:0}8%{opacity:1}22%{opacity:.15}38%{opacity:.95}100%{opacity:0}}
+#blackout.go{animation:blackout .9s ease-in-out}
+@keyframes blackout{0%{opacity:0}35%{opacity:.96}70%{opacity:.96}100%{opacity:0}}
+@keyframes flash{0%{opacity:.75}100%{opacity:0}}
+#confetti{position:fixed;inset:0;pointer-events:none;z-index:7}
+#hud{width:100%;max-width:520px;display:flex;gap:8px;padding-right:48px;padding-left:48px}
+.chip{flex:1;background:rgba(0,0,0,.82);border:2px solid rgba(0,240,255,.6);border-radius:14px;padding:6px 10px;min-width:0}
+.chip small{display:block;color:#67e8f9;font-size:10px;font-weight:900;letter-spacing:.14em}
+.chip b{display:block;font-size:clamp(18px,5.4vw,29px);line-height:1.08;white-space:nowrap}
+#multChip{border-color:rgba(255,214,0,.75)}#multChip small{color:#fde68a}
+#quotaWrap{width:100%;max-width:520px;background:rgba(0,0,0,.82);border:2px solid rgba(255,0,85,.65);border-radius:14px;padding:6px 12px 9px}
+#quotaText{font-size:13px;font-weight:900;letter-spacing:.06em;color:#fda4af;white-space:nowrap;overflow:hidden}
+#quotaTrack{height:9px;background:rgba(255,255,255,.16);border-radius:99px;margin-top:5px;overflow:hidden}
+#quotaFill{height:100%;width:0;background:linear-gradient(90deg,#ff0055,#ffea00,#00e676);border-radius:99px;transition:width .4s}
+#close{position:fixed;right:calc(10px + env(safe-area-inset-right));top:calc(10px + env(safe-area-inset-top));width:40px;height:40px;border-radius:50%;border:1px solid rgba(255,255,255,.55);background:rgba(0,0,0,.42);color:#fff;font-size:24px;z-index:9}
+#seMute{position:fixed;left:calc(10px + env(safe-area-inset-left));top:calc(10px + env(safe-area-inset-top));height:40px;min-width:40px;padding:0 10px;border-radius:999px;border:1px solid rgba(255,255,255,.55);background:rgba(0,0,0,.42);color:#fff;font-size:13px;font-weight:900;z-index:12}
+#seMute.muted{opacity:.55;text-decoration:line-through}
+#bestLabel{position:relative;z-index:1;margin:0;color:#fde68a;font-weight:900;letter-spacing:.06em;text-shadow:0 0 14px rgba(255,180,0,.8)}
+#title{font-size:clamp(30px,9vw,52px);font-weight:900;font-style:italic;line-height:1;letter-spacing:.02em;text-shadow:0 0 8px #0ff,0 0 26px #f0f,3px 3px 0 #ff0055}
+#title .slot{color:#ffea00}
+#frameWrap{position:relative;width:min(97vw,63vh,540px);aspect-ratio:1}
+body.boss{background:radial-gradient(circle at 50% 28%,rgba(255,0,0,.55),transparent 55%),linear-gradient(180deg,#330008,#0a0218 72%)}
+#floatGain{position:fixed;left:50%;top:38%;transform:translate(-50%,-50%);z-index:9;font-size:clamp(42px,13vw,86px);font-weight:900;font-style:italic;color:#ffea00;text-shadow:0 0 24px #ff9100,4px 4px 0 #ff0055;opacity:0;pointer-events:none;white-space:nowrap}
+#floatGain.go{animation:floatUp 1.15s ease-out}
+#cutin{position:fixed;inset:0;z-index:11;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.72);font-size:clamp(38px,11vw,76px);font-weight:900;font-style:italic;color:#ffea00;text-shadow:0 0 30px #ff0055,4px 4px 0 #7c3aed;text-align:center;pointer-events:none}
+@keyframes floatUp{0%{opacity:0;transform:translate(-50%,-30%) scale(.6)}18%{opacity:1;transform:translate(-50%,-55%) scale(1.18)}100%{opacity:0;transform:translate(-50%,-125%) scale(1)}}
+.cell.explode{animation:explode .38s ease-out}
+@keyframes explode{0%{transform:scale(1.35) rotate(6deg);filter:brightness(3)}100%{transform:scale(1)}}
+.card.curse{border-color:#ff1744;background:linear-gradient(170deg,rgba(255,0,60,.35),rgba(30,0,18,.97) 55%);box-shadow:0 0 26px rgba(255,0,60,.65)}
+.card.curse b{color:#ff8a80}
+.card{position:relative}.synBadge{display:block;margin-top:9px;padding:4px 6px;border-radius:999px;font-size:11.5px;font-weight:900;line-height:1.35}.synBadge.done{background:linear-gradient(90deg,#ffea00,#ff9100);color:#1a0533;box-shadow:0 0 16px rgba(255,214,0,.9);animation:cardGlow .7s ease-in-out infinite alternate}.synBadge.partner{background:rgba(0,229,255,.16);border:1.5px solid #00e5ff;color:#a5f3fc}.card.synDone{border-color:#ffea00;box-shadow:0 0 34px rgba(255,214,0,.95)}
+.synChip{background:rgba(0,229,255,.16);border:1.5px solid #00e5ff;color:#a5f3fc;border-radius:999px;padding:3px 11px;font-size:12.5px;font-weight:900}
+#frame{position:absolute;inset:0;display:grid;grid-template-columns:repeat(5,1fr);grid-template-rows:repeat(5,1fr);gap:5px;padding:8px;border-radius:26px;background:linear-gradient(160deg,rgba(255,0,128,.35),rgba(124,58,237,.32) 45%,rgba(0,194,255,.32));border:3px solid rgba(255,234,0,.8);box-shadow:0 0 34px rgba(255,0,128,.55),inset 0 0 26px rgba(0,0,0,.65)}
+body.fever #frame{border-color:#fff;box-shadow:0 0 52px rgba(255,214,0,.95),inset 0 0 26px rgba(0,0,0,.6)}
+.cell{position:relative;border-radius:12px;background:rgba(5,2,20,.92);border:2px solid rgba(255,255,255,.22);display:flex;align-items:center;justify-content:center;overflow:hidden}
+.cell svg{width:82%;height:82%;filter:drop-shadow(0 4px 8px rgba(0,0,0,.7))}
+.cell.spinning svg{animation:reel .09s linear infinite}
+@keyframes reel{0%{transform:translateY(-16%) scale(.94);opacity:.55}50%{transform:translateY(14%) scale(1.02);opacity:1}100%{transform:translateY(-16%) scale(.94);opacity:.55}}
+.cell.stop{animation:stopPop .22s ease-out}
+@keyframes stopPop{0%{transform:scale(1.14)}100%{transform:scale(1)}}
+.cell.win{border-color:#ffea00;background:rgba(255,214,0,.3);box-shadow:0 0 22px rgba(255,214,0,.95);animation:winPulse .34s ease-in-out infinite alternate}
+@keyframes winPulse{from{transform:scale(1)}to{transform:scale(1.06)}}
+#lineSvg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:3}
+#lineSvg line{stroke:#ffea00;stroke-width:7;stroke-linecap:round;opacity:.92;filter:drop-shadow(0 0 7px #ff9100)}
+#msg{min-height:44px;text-align:center;font-size:clamp(21px,6vw,34px);font-weight:900;font-style:italic;color:#ffea00;text-shadow:2px 2px 0 #ff0055,0 0 18px rgba(255,145,0,.8)}
+#msg small{display:block;font-size:13px;font-style:normal;color:#ddd6fe;text-shadow:none;letter-spacing:.08em}
+#relics{min-height:28px;display:flex;gap:6px;flex-wrap:wrap;justify-content:center;max-width:520px}
+.relicChip{background:rgba(255,214,0,.16);border:1.5px solid rgba(255,214,0,.8);color:#fde68a;border-radius:999px;padding:3px 11px;font-size:12.5px;font-weight:900}
+#spinBtn{width:min(88vw,420px);padding:19px 30px;font-size:clamp(25px,7vw,36px);font-weight:900;font-style:italic;color:#fff;border:0;border-radius:999px;background:linear-gradient(90deg,#ff0055,#7c3aed,#00c2ff);box-shadow:0 0 34px rgba(255,0,128,.75);touch-action:none}
+#spinBtn:active{transform:scale(.96)}
+#spinBtn:disabled{opacity:.45;box-shadow:none}
+.overlay{position:fixed;inset:0;z-index:10;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:calc(24px + env(safe-area-inset-top)) 22px calc(24px + env(safe-area-inset-bottom));background:radial-gradient(circle at 50% 35%,rgba(124,58,237,.45),rgba(5,2,15,.9) 70%);text-align:center}
+.hidden{display:none!important}
+h1{margin:0;font-size:clamp(44px,13vw,82px);line-height:.95;font-style:italic;text-shadow:0 0 8px #0ff,0 0 30px #f0f,4px 4px 0 #ff0055}
+h1 .slot{color:#ffea00}
+.rule{margin:0;font-size:clamp(24px,6.6vw,40px);font-weight:900;color:#ffea00}
+.sub{margin:0;color:#ddd6fe;font-weight:700;line-height:1.65}
+.bigBtn{font:inherit;font-weight:900;font-size:23px;border:0;border-radius:999px;padding:17px 38px;color:#fff;background:linear-gradient(90deg,#ff0055,#7c3aed,#00c2ff);box-shadow:0 0 30px rgba(255,0,128,.7);touch-action:none}
+.bigBtn.secondary{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.5);box-shadow:none;font-size:18px;padding:14px 30px}
+#cards{display:flex;gap:10px;width:100%;max-width:560px}
+.card{flex:1;background:linear-gradient(170deg,rgba(255,214,0,.22),rgba(20,6,46,.96) 55%);border:2.5px solid rgba(255,214,0,.85);border-radius:20px;padding:16px 8px 14px;color:#fff;font:inherit;touch-action:none;box-shadow:0 0 22px rgba(255,180,0,.4)}
+.card:active{transform:scale(.95)}
+.card .icon{height:58px;display:flex;align-items:center;justify-content:center}
+.card .icon svg{width:54px;height:54px}
+.card b{display:block;font-size:16.5px;margin:8px 0 5px;color:#ffea00}
+.card span{display:block;font-size:12.5px;line-height:1.5;color:#e9d5ff;font-weight:700}
+#result{font-size:21px;line-height:1.65;font-weight:900}
+#rankBig{font-size:84px;line-height:1;color:#ffea00;text-shadow:0 0 26px rgba(255,145,0,.95),4px 4px 0 #ff0055}
+/* --- DOPA start screen --- */
+#start{overflow:hidden;background:radial-gradient(circle at 50% 28%,rgba(255,0,85,.55),transparent 52%),radial-gradient(circle at 12% 88%,rgba(0,229,255,.4),transparent 46%),radial-gradient(circle at 88% 82%,rgba(255,214,0,.38),transparent 44%),linear-gradient(180deg,#1b0538,#05020f 75%);animation:startBg 3.2s ease-in-out infinite alternate}
+@keyframes startBg{from{filter:hue-rotate(0deg) brightness(1)}to{filter:hue-rotate(38deg) brightness(1.22)}}
+#startParticles{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+#startParticles i{position:absolute;bottom:-24px;border-radius:50%;opacity:0;animation:particleRise linear infinite;box-shadow:0 0 14px currentColor}
+@keyframes particleRise{0%{transform:translateY(0) scale(.6);opacity:0}12%{opacity:.95}82%{opacity:.8}100%{transform:translateY(-108vh) translateX(34px) scale(1.25);opacity:0}}
+#start h1{position:relative;z-index:1;font-size:clamp(58px,17vw,104px);animation:titleDopa .72s ease-in-out infinite alternate}
+@keyframes titleDopa{from{transform:scale(1) rotate(-1.4deg);text-shadow:0 0 10px #0ff,0 0 34px #f0f,5px 5px 0 #ff0055}to{transform:scale(1.07) rotate(1.4deg);text-shadow:0 0 18px #ffea00,0 0 58px #ff0055,-5px 5px 0 #00e5ff}}
+#start .rule{position:relative;z-index:1;font-size:clamp(27px,7.4vw,44px);text-shadow:0 0 22px rgba(255,145,0,.95),3px 3px 0 #ff0055;animation:rulePulse .9s ease-in-out infinite alternate}
+@keyframes rulePulse{from{transform:scale(1)}to{transform:scale(1.05)}}
+#quotaCards{position:relative;z-index:1;display:flex;gap:8px;width:100%;max-width:560px}
+.quotaCard{flex:1;background:rgba(0,0,0,.78);border:2.5px solid #ff0055;border-radius:18px;padding:10px 4px;box-shadow:0 0 24px rgba(255,0,85,.65);animation:cardGlow 1.1s ease-in-out infinite alternate}
+.quotaCard:nth-child(2){border-color:#ffea00;box-shadow:0 0 24px rgba(255,214,0,.7);animation-delay:.18s}
+.quotaCard:nth-child(3){border-color:#00e5ff;box-shadow:0 0 24px rgba(0,229,255,.7);animation-delay:.36s}
+@keyframes cardGlow{from{transform:translateY(0) scale(1)}to{transform:translateY(-5px) scale(1.035)}}
+.quotaCard small{display:block;font-size:11px;font-weight:900;letter-spacing:.12em;color:#fda4af}
+.quotaCard b{display:block;font-size:clamp(19px,5.6vw,29px);color:#ffea00;line-height:1.15}
+.quotaCard span{display:block;font-size:11.5px;font-weight:800;color:#e9d5ff}
+#startBtn{position:relative;z-index:1;font-size:clamp(31px,9vw,44px);padding:24px 64px;border:3px solid #ffea00;animation:startBtnDopa .62s ease-in-out infinite alternate}
+@keyframes startBtnDopa{from{transform:scale(1);box-shadow:0 0 34px rgba(255,0,128,.85),0 0 0 0 rgba(255,234,0,.55)}to{transform:scale(1.08);box-shadow:0 0 62px rgba(255,214,0,1),0 0 0 16px rgba(255,234,0,0)}}
+#start .sub{position:relative;z-index:1}
+.relicChip,.synChip{font:inherit;cursor:pointer}
+#relicTip{position:fixed;inset:0;z-index:20;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.72);padding:24px}
+#relicTipCard{background:linear-gradient(170deg,rgba(255,214,0,.28),rgba(20,6,46,.98) 55%);border:3px solid #ffea00;border-radius:24px;padding:26px 22px;max-width:420px;width:100%;text-align:center;box-shadow:0 0 44px rgba(255,180,0,.65);animation:scorePop .166s ease-out}
+#relicTipCard .icon svg{width:84px;height:84px}
+#relicTipCard b{display:block;font-size:28px;color:#ffea00;margin:10px 0 8px}
+#relicTipCard span{display:block;font-size:18px;line-height:1.65;font-weight:800;color:#fff}
+#relicTipCard small{display:block;margin-top:16px;color:#c4b5fd;font-weight:800}
+/* --- Gemini dopa: 180BPM pulse (1 beat=333ms / half beat=166ms) --- */
+:root{--beat:.333s;--half:.166s}
+#title{animation:beatTitle var(--beat) ease-in-out infinite alternate}
+@keyframes beatTitle{from{transform:scale(1)}to{transform:scale(1.045)}}
+#frame{transition:transform var(--half) ease-out,box-shadow var(--half) ease-out}
+body.beat #frame{transform:scale(1.012);box-shadow:0 0 48px rgba(255,0,128,.9),0 0 18px rgba(255,234,0,.8),inset 0 0 26px rgba(0,0,0,.65)}
+body.beat #spinBtn:not(:disabled){transform:scale(1.035);box-shadow:0 0 52px rgba(255,214,0,.95)}
+#spinBtn{transition:transform var(--half) ease-out,box-shadow var(--half) ease-out}
+body.beat #quotaFill{filter:brightness(1.7)}
+body.beat .chip{border-color:#ffea00}
+.chip b.pop{animation:scorePop var(--half) ease-out}
+@keyframes scorePop{0%{transform:scale(1.35);color:#ffea00}100%{transform:scale(1)}}
+#frameWrap{overflow:visible}
+#lineSvg{overflow:visible}
+.cell.explode{z-index:6;animation:explodeOverflow .5s ease-out}
+@keyframes explodeOverflow{0%{transform:scale(2.1) rotate(10deg);filter:brightness(3.5);box-shadow:0 0 44px #ff9100}55%{transform:scale(1.45) rotate(-5deg)}100%{transform:scale(1)}}
+#chainBurst{position:fixed;left:50%;top:30%;transform:translate(-50%,-50%) rotate(-6deg);z-index:12;font-size:clamp(52px,16vw,110px);font-weight:900;font-style:italic;color:#fff;text-shadow:0 0 18px #ff9100,0 0 54px #ff0055,5px 5px 0 #7c3aed;opacity:0;pointer-events:none;white-space:nowrap}
+#chainBurst.go{animation:chainOverflow .666s ease-out}
+@keyframes chainOverflow{0%{opacity:0;transform:translate(-50%,-50%) rotate(-10deg) scale(.4)}25%{opacity:1;transform:translate(-50%,-58%) rotate(3deg) scale(1.35)}100%{opacity:0;transform:translate(-50%,-95%) rotate(-2deg) scale(1.05)}}
+#justFlash{position:fixed;left:50%;top:20%;transform:translate(-50%,-50%);z-index:12;font-size:clamp(44px,13vw,92px);font-weight:900;font-style:italic;color:#00e676;text-shadow:0 0 22px #00e676,4px 4px 0 #003d1a;opacity:0;pointer-events:none}
+#justFlash.go{animation:justPop .666s ease-out}
+@keyframes justPop{0%{opacity:0;transform:translate(-50%,-50%) scale(.5)}25%{opacity:1;transform:translate(-50%,-62%) scale(1.3)}100%{opacity:0;transform:translate(-50%,-110%) scale(1)}}
+</style>
+<meta name="theme-color" content="#0b0714"><link rel="manifest" href="../manifest.webmanifest"><link rel="apple-touch-icon" href="../icons/apple-touch-icon.png">
+<a href="../index.html" style="position:fixed;left:10px;top:calc(10px + env(safe-area-inset-top));z-index:99999;background:#171126ee;color:#fff;border:1px solid #ff2e88;border-radius:999px;padding:8px 14px;font:900 14px system-ui;text-decoration:none">← 診断へ</a>
+<script>if("serviceWorker" in navigator)navigator.serviceWorker.register("../sw.js").catch(()=>{});</script>
+</head>
+<body>
+<canvas id="confetti"></canvas>
+<div id="flash"></div><div id="chainBurst"></div><div id="justFlash">JUST!!</div><div id="blackout"></div><div id="redflash"></div><div id="floatGain"></div>
+<button id="seMute" aria-label="効果音オンオフ" aria-pressed="false">SE ON</button>
+<button id="close" aria-label="閉じる">×</button>
+<div id="app">
+  <div id="hud">
+    <div class="chip"><small>SCORE</small><b id="score">0</b></div>
+    <div class="chip"><small>SPIN 残り</small><b id="spins">5</b></div>
+    <div class="chip" id="multChip"><small>倍率</small><b id="mult">×1.0</b></div>
+  </div>
+  <div id="quotaWrap"><div id="quotaText">ENDLESS目標</div><div id="quotaTrack"><div id="quotaFill"></div></div></div>
+  <div id="title">DOPA <span class="slot">SLOT</span></div>
+  <div id="frameWrap">
+    <div id="frame"></div>
+    <svg id="lineSvg" viewBox="0 0 300 300" preserveAspectRatio="none"></svg>
+  </div>
+  <div id="msg"><small>段階拡張リール・3つ並びから配当</small></div>
+  <div id="relics"></div>
+  <button id="spinBtn">🎰 SPIN!</button>
+</div>
+
+<div id="start" class="overlay">
+  <div id="startParticles"></div>
+  <h1>DOPA<br><span class="slot">SLOT</span></h1>
+  <p class="rule">♾️ ノルマ突破エンドレス！</p>
+  <div id="quotaCards">
+    <div class="quotaCard"><small>ROUND 1</small><b>+900</b><span>5スピンで突破</span></div>
+    <div class="quotaCard"><small>ROUND 2</small><b>+100,000</b><span>4×4へ拡張</span></div>
+    <div class="quotaCard"><small>ROUND 3+</small><b>+12,000,000</b><span>5×5・無限上昇</span></div>
+  </div>
+  <p class="sub">達成ごとにレリック／呪い3択でビルドが壊れる<br>各Round最終スピンは👹BOSS ×5／クォータ未達で最初からやり直し</p>
+  <p id="bestLabel"></p>
+  <button id="startBtn" class="bigBtn">▶ START!!</button>
+</div>
+
+<div id="relicPick" class="overlay hidden">
+  <p class="rule">レリックを選べ！</p>
+  <div id="cards"></div>
+</div>
+
+<div id="cutin" class="hidden"></div>
+<div id="relicTip" class="hidden"><div id="relicTipCard"></div></div>
+<div id="revive" class="overlay hidden">
+  <h1>クォータ未達…</h1>
+  <p class="rule" id="reviveText"></p>
+  <button id="adReviveBtn" class="bigBtn">🎬 広告を見て +3スピン復活（1回だけ）</button>
+  <button id="giveUpBtn" class="bigBtn secondary">あきらめる</button>
+</div>
+<div id="over" class="overlay hidden">
+  <h1>RESULT</h1>
+  <div id="result"></div>
+  <button id="retryBtn" class="bigBtn">最初からやり直す</button>
+  <button id="rewardBtn" class="bigBtn secondary">報酬を受け取って戻る</button>
+</div>
+
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+
+/* ---------- Native bridge (same contract as before) ---------- */
+function notifyNativeApp(eventName,payload={}){
+  const data={event:eventName,...payload};
+  try{
+    if(window.webkit?.messageHandlers?.gameBridge)window.webkit.messageHandlers.gameBridge.postMessage(data);
+    else if(window.GameBridge?.postMessage)window.GameBridge.postMessage(JSON.stringify(data));
+    else if(window.GameBridge?.onEvent)window.GameBridge.onEvent(eventName,JSON.stringify(payload));
+    else if(window.ReactNativeWebView)window.ReactNativeWebView.postMessage(JSON.stringify(data));
+    else if(window.flutter_inappwebview?.callHandler)window.flutter_inappwebview.callHandler("gameBridge",data);
+    else if(window.GameChannel?.postMessage)window.GameChannel.postMessage(JSON.stringify(data));
+  }catch(e){}
+  if(navigator.vibrate&&eventName==="HAPTIC_IMPACT")navigator.vibrate(payload.intensity==="heavy"?[0,140,40,210,50,300]:payload.intensity==="medium"?[0,90,35,140]:45);
+}
+window.beatEpoch=performance.now();window.onBgmStarted=function(){window.beatEpoch=performance.now()}; // global 180BPM clock aligned to BGM start
+
+/* ---------- Symbols: inline SVG, no emoji sprites ---------- */
+const SYMBOLS={
+  phone:{name:"スマホ",weight:30,base:500,color:"#00e5ff",svg:'<svg viewBox="0 0 100 100"><rect x="28" y="6" width="44" height="88" rx="10" fill="#0b1026" stroke="#00e5ff" stroke-width="5"/><rect x="36" y="16" width="28" height="56" rx="4" fill="#7c3aed"/><path d="M42 62 L54 34 L50 52 L62 52 L46 70 L50 62 Z" fill="#ffea00"/><circle cx="50" cy="83" r="4.5" fill="#00e5ff"/></svg>'},
+  energy:{name:"エナジー",weight:25,base:1000,color:"#ffea00",svg:'<svg viewBox="0 0 100 100"><path d="M58 4 L22 56 L44 56 L36 96 L80 40 L56 40 Z" fill="#ffea00" stroke="#ff9100" stroke-width="5" stroke-linejoin="round"/></svg>'},
+  fire:{name:"炎上",weight:18,base:2000,color:"#ff6d00",svg:'<svg viewBox="0 0 100 100"><path d="M50 4 C58 22 82 34 82 60 a32 32 0 1 1 -64 0 C18 42 30 34 34 22 C38 32 44 36 46 36 C42 24 44 12 50 4 Z" fill="#ff5722" stroke="#ff1744" stroke-width="4" stroke-linejoin="round"/><path d="M50 44 C56 54 66 58 66 70 a16 16 0 1 1 -32 0 C34 60 44 54 50 44 Z" fill="#ffea00"/></svg>'},
+  bomb:{name:"爆弾",weight:12,base:4000,color:"#b388ff",svg:'<svg viewBox="0 0 100 100"><path d="M62 22 C66 12 76 8 84 12" fill="none" stroke="#ffb300" stroke-width="6" stroke-linecap="round"/><path d="M84 4 L88 14 L98 10 L90 18 L99 24 L88 24 L90 34 L82 26 L74 32 L78 21 L68 18 L78 14 Z" fill="#ffea00"/><rect x="52" y="20" width="18" height="12" rx="3" transform="rotate(28 61 26)" fill="#78909c"/><circle cx="46" cy="62" r="34" fill="#14142b" stroke="#b388ff" stroke-width="5"/><ellipse cx="34" cy="50" rx="10" ry="7" fill="rgba(255,255,255,.5)" transform="rotate(-30 34 50)"/></svg>'},
+  skull:{name:"ドクロ",weight:9,base:7770,color:"#ffffff",svg:'<svg viewBox="0 0 100 100"><path d="M50 6 a36 34 0 0 1 36 34 c0 14 -7 22 -14 27 v15 a6 6 0 0 1 -6 6 H34 a6 6 0 0 1 -6 -6 V67 C21 62 14 54 14 40 A36 34 0 0 1 50 6 Z" fill="#f5f5f5" stroke="#90a4ae" stroke-width="4"/><circle cx="35" cy="44" r="9" fill="#14142b"/><circle cx="65" cy="44" r="9" fill="#14142b"/><circle cx="35" cy="44" r="3.4" fill="#ff1744"/><circle cx="65" cy="44" r="3.4" fill="#ff1744"/><path d="M50 54 L44 66 h12 Z" fill="#14142b"/><path d="M38 78 v8 M50 78 v8 M62 78 v8" stroke="#546e7a" stroke-width="4" stroke-linecap="round"/></svg>'},
+  seven:{name:"7",weight:6,base:15000,color:"#ffd600",svg:'<svg viewBox="0 0 100 100"><text x="50" y="84" text-anchor="middle" font-family="system-ui,sans-serif" font-size="92" font-weight="900" font-style="italic" fill="#ffd600" stroke="#ff0055" stroke-width="3">7</text></svg>'},
+  brain:{name:"ドパ脳",weight:3,base:30000,color:"#ff4dff",wild:true,svg:'<svg viewBox="0 0 100 100"><path d="M35 18 a17 17 0 0 1 15-8 a17 17 0 0 1 15 8 a18 18 0 0 1 16 16 a17 17 0 0 1-6 25 a17 17 0 0 1-12 15 a16 16 0 0 1-13-6 a16 16 0 0 1-13 6 a17 17 0 0 1-12-15 a17 17 0 0 1-6-25 a18 18 0 0 1 16-16 Z" fill="#ff8ae2" stroke="#ff00aa" stroke-width="5" stroke-linejoin="round"/><path d="M50 14 v68 M34 32 q10 8 0 16 M66 32 q-10 8 0 16" fill="none" stroke="#7c004d" stroke-width="4" stroke-linecap="round"/><path d="M50 34 L40 54 h8 L44 70 L62 48 h-9 Z" fill="#ffea00"/></svg>'}
+};
+const SYM_KEYS=Object.keys(SYMBOLS);
+function linesFor(n){const L=[];for(let r=0;r<n;r++)L.push(Array.from({length:n},(_,c)=>r*n+c));for(let c=0;c<n;c++)L.push(Array.from({length:n},(_,r)=>r*n+c));L.push(Array.from({length:n},(_,i)=>i*n+i));L.push(Array.from({length:n},(_,i)=>i*n+(n-1-i)));return L}
+const EXTRA_LINES=[[0,6,2,8,4],[20,16,22,18,24],[0,11,12,13,24],[4,13,12,11,20],[2,8,12,16,22],[10,6,12,18,14]];
+function centerFor(n,i){const step=300/n;return[step/2+(i%n)*step,step/2+Math.floor(i/n)*step]}
+
+/* ---------- Relics: 10 cards, pick 1 of 3 every 5 spins (incl. extra spins) ---------- */
+const RELICS=[
+  {id:"phone3",name:"スマホ増殖",desc:"スマホ配当×3\nスマホが出やすくなる",icon:"phone",apply:s=>{s.symMult.phone*=3;s.weights.phone+=14}},
+  {id:"energy3",name:"エナジー過剰",desc:"エナジー配当×3",icon:"energy",apply:s=>{s.symMult.energy*=3}},
+  {id:"fire4",name:"炎上バズ",desc:"炎上配当×4",icon:"fire",apply:s=>{s.symMult.fire*=4}},
+  {id:"bomb4",name:"爆弾魔",desc:"爆弾配当×4\n爆発で画面が揺れる",icon:"bomb",apply:s=>{s.symMult.bomb*=4;s.bombShake=true}},
+  {id:"skull5",name:"ドクロ王",desc:"ドクロ配当×5",icon:"skull",apply:s=>{s.symMult.skull*=5}},
+  {id:"seven3",name:"7フィーバー",desc:"7が出やすさ×3",icon:"seven",apply:s=>{s.weights.seven*=3}},
+  {id:"global2",name:"ドパ倍増",desc:"全体倍率×2\nずっと続く",icon:"energy",apply:s=>{s.globalMult*=2}},
+  {id:"extra3",name:"延長戦",desc:"スピン+3回",icon:"phone",apply:s=>{s.spinsLeft+=3;s.totalSpins+=3}},
+  {id:"floor",name:"最低保証",desc:"ハズレでも\n毎回おこぼれ配当",icon:"fire",apply:s=>{s.floorPay=true}},
+  {id:"combo",name:"連勝増幅",desc:"連勝ボーナスが\n2倍の速さで育つ",icon:"bomb",apply:s=>{s.comboBoost=true}},
+  {id:"brain3",name:"ドパ脳覚醒",desc:"ドパ脳(WILD)配当×3\n出現率UP",icon:"brain",apply:s=>{s.symMult.brain*=3;s.weights.brain+=5}},
+  {id:"chain",name:"連鎖起爆剤",desc:"爆弾の連鎖爆発が\n最大5連鎖・配当UP",icon:"bomb",apply:s=>{s.chainMax=5;s.chainMult*=2}},
+  {id:"magnet",name:"通知マグネット",desc:"スマホ出現率UP\nスマホ配当×2",icon:"phone",apply:s=>{s.weights.phone+=22;s.symMult.phone*=2}},
+  {id:"vampire",name:"深夜ヴァンパイア",desc:"ハズレ3回で\nスピン+1を吸血",icon:"skull",apply:s=>{s.vampire=true}},
+  {id:"luck",name:"強欲ジャックポット",desc:"7とドクロ出現率UP\n全体倍率×1.5",icon:"seven",apply:s=>{s.weights.seven+=5;s.weights.skull+=7;s.globalMult*=1.5}},
+  {id:"overclock",name:"暴走オーバークロック",desc:"進行倍率が\n2倍の速さで育つ",icon:"energy",apply:s=>{s.growthBoost=true}},
+  {id:"fever2",name:"FEVER延長",desc:"FEVERが5回続く\nFEVER倍率×4",icon:"fire",apply:s=>{s.feverLen=5;s.feverMul=4}},
+  {id:"greed",name:"今すぐドパ",desc:"即座に現在倍率×\n50,000点",icon:"brain",apply:s=>{s.score+=Math.ceil(50000*currentMult())}},
+  {id:"curseGlass",name:"呪い:ガラスの脳",desc:"全体倍率×4\nただしハズレでFEVER消滅",icon:"brain",curse:true,apply:s=>{s.globalMult*=4;s.curseCount++;s.glass=true}},
+  {id:"curseSkull",name:"呪い:ドクロ契約",desc:"ドクロ配当×10・出現UP\nスマホ配当半減",icon:"skull",curse:true,apply:s=>{s.symMult.skull*=10;s.weights.skull+=10;s.symMult.phone*=.5;s.curseCount++}},
+  {id:"curseBomb",name:"呪い:爆弾心臓",desc:"爆弾配当×8・連鎖+2\nハズレ待ちが長い",icon:"bomb",curse:true,apply:s=>{s.symMult.bomb*=8;s.chainMax+=2;s.curseCount++}},
+  {id:"curseSeven",name:"呪い:7の借金",desc:"7出現率×4・配当×3\n7以外は配当30%減",icon:"seven",curse:true,apply:s=>{s.weights.seven*=4;s.symMult.seven*=3;s.nonSevenPenalty=.7;s.curseCount++}},
+  {id:"expand",name:"リール拡張",desc:"盤面を1段階拡張！\n5×5なら全体倍率×1.5",icon:"brain",apply:s=>{s.expanded=true;if(s.gridSize<5)resizeGrid(s.gridSize+1);else s.globalMult*=1.5}},
+  {id:"sakibare",name:"先バレ確定装置",desc:"先バレ確率UP\nブラックアウト確定演出",icon:"seven",apply:s=>{s.sakibareRate=.3}},
+  {id:"multitask",name:"マルチタスク",desc:"ナナメライン配当×3",icon:"phone",apply:s=>{s.multitask=true}},
+  {id:"corners",name:"四隅制圧",desc:"四隅がそろうと\n大ボーナス",icon:"brain",apply:s=>{s.corners=true}},
+  {id:"core",name:"ドパコア",desc:"中央が7/ドパ脳で\n大ボーナス",icon:"brain",apply:s=>{s.core=true}},
+  {id:"longline",name:"ロングライン",desc:"4連以上の配当\nさらに×3",icon:"energy",apply:s=>{s.longline=true}},
+  {id:"crossbomb",name:"クロスボム",desc:"爆弾が行＋列全体に\n十字爆発！連鎖+1",icon:"bomb",apply:s=>{s.crossbomb=true;s.chainMax+=1}},
+  {id:"doomscroll",name:"無限スクロール",desc:"スマホ4連以上\n配当さらに×5",icon:"phone",apply:s=>{s.doomscroll=true}},
+  {id:"pushstorm",name:"通知ストーム",desc:"盤面のスマホ1個ごとに\n+800×倍率",icon:"phone",apply:s=>{s.pushstorm=true}},
+  {id:"gacha",name:"推しガチャ",desc:"ランダムな絵柄1種の\n配当×6（運命）",icon:"seven",apply:s=>{const k=SYM_KEYS[Math.floor(Math.random()*SYM_KEYS.length)];s.symMult[k]*=6;s.gachaSym=k}},
+  {id:"pity",name:"天井システム",desc:"ハズレが続くほど\n7・ドクロ・ドパ脳が出やすく",icon:"seven",apply:s=>{s.pity=true}},
+  {id:"reroll",name:"リセマラ券",desc:"ラウンド中1回\nハズレを無効化して再スピン",icon:"energy",apply:s=>{s.reroll=true;s.rerollUsed=false}},
+  {id:"mirror",name:"ミラーワールド",desc:"左右反転した盤面の\n当たりも50%で加算",icon:"brain",apply:s=>{s.mirror=true}},
+  {id:"edge",name:"画面端ハンター",desc:"外周マスを含む\nライン配当×2",icon:"fire",apply:s=>{s.edge=true}},
+  {id:"crossline",name:"十字ライン",desc:"真ん中の行・列の\nライン配当×4",icon:"energy",apply:s=>{s.crossline=true}},
+  {id:"chainbase",name:"連鎖増幅炉",desc:"連鎖倍率が\n×2→×2.6ずつ育つ",icon:"bomb",apply:s=>{s.chainBase=2.6}},
+  {id:"streakshield",name:"連勝シールド",desc:"ハズレ1回だけ\n連勝が途切れない",icon:"skull",apply:s=>{s.streakShield=true;s.shieldUsed=false}},
+  {id:"compound",name:"複利ドパ",desc:"ラウンド突破ごとに\n全体倍率×1.6",icon:"brain",apply:s=>{s.compound=true}},
+  {id:"relichunter",name:"レリックハンター",desc:"レリック選択が\n3択→4択になる",icon:"seven",apply:s=>{s.relicHunter=true}},
+  {id:"cursecollector",name:"呪いコレクター",desc:"呪い1個ごとに\n全体倍率×2",icon:"skull",apply:s=>{s.curseCollector=true}},
+  {id:"bossinsurance",name:"BOSS保険",desc:"BOSSスピンがハズレでも\nスピン+2で救済",icon:"energy",apply:s=>{s.bossInsurance=true}},
+  {id:"feverstart",name:"即FEVER",desc:"今すぐFEVER突入\nFEVER中は先バレ率UP",icon:"fire",apply:s=>{s.fever=Math.max(s.fever,s.feverLen);s.feverSakibare=true;document.body.classList.add("fever")}},
+  {id:"curseDebt",name:"呪い:ドパ借金",desc:"全体倍率×5\nただし目標額+30%",icon:"brain",curse:true,apply:s=>{s.globalMult*=5;s.quota=Math.ceil(s.quota*1.3);s.curseCount++}},
+  {id:"curseAllnight",name:"呪い:徹夜確定",desc:"FEVER倍率×8・5回続く\n連勝ボーナス消滅",icon:"fire",curse:true,apply:s=>{s.feverMul=8;s.feverLen=5;s.noStreak=true;s.curseCount++}},
+  {id:"misscharge",name:"ハズレチャージ",desc:"【ハズレ型】ハズレで溜めて\n次の当たりが大爆発",icon:"energy",build:"miss",apply:s=>{s.missCharge=true}},
+  {id:"overcharge",name:"過充電",desc:"【ハズレ型】チャージ1個の\n威力が2.5倍になる",icon:"energy",build:"miss",apply:s=>{s.chargeRate=2.0}},
+  {id:"fullcharge",name:"フルチャージ解放",desc:"【ハズレ型】チャージ3以上で\n当たり配当×3＋FEVER",icon:"brain",build:"miss",apply:s=>{s.fullCharge=true}},
+  {id:"beatbrain",name:"ビート脳",desc:"【ビート型】JUST STOPで\nドパ脳の数だけ配当UP",icon:"brain",build:"beat",apply:s=>{s.beatBrain=true}},
+  {id:"rhythmkeep",name:"リズムキープ",desc:"【ビート型】JUST連続で\n全体倍率が育つ",icon:"energy",build:"beat",apply:s=>{s.rhythmKeep=true}},
+  {id:"justfever",name:"JUST FEVER",desc:"【ビート型】JUST STOPで\nFEVERが1回延長",icon:"fire",build:"beat",apply:s=>{s.justFever=true}},
+  {id:"firebomb",name:"炎爆起爆",desc:"【炎爆型】炎上ラインでも\n爆弾が連鎖起爆する",icon:"fire",build:"fire",apply:s=>{s.fireBomb=true}},
+  {id:"inferno",name:"インフェルノ",desc:"【炎爆型】炎上と爆弾が同時当たりで\n配当×3",icon:"bomb",build:"fire",apply:s=>{s.inferno=true}},
+  {id:"bombtrail",name:"焼け跡",desc:"【炎爆型】爆発で飛んだマスが\n炎上になりやすい",icon:"fire",build:"fire",apply:s=>{s.bombTrail=true}}
+];
+const BUILD_NAMES={miss:"ハズレチャージ型",beat:"ビート脳型",fire:"炎爆連鎖型"};
+const SYNERGIES=[
+  {ids:["phone3","magnet"],name:"通知無限スクロール",mult:2},
+  {ids:["fire4","bomb4"],name:"炎上爆発",mult:2.5},
+  {ids:["skull5","seven3"],name:"死と777",mult:3},
+  {ids:["brain3","global2"],name:"ドパ脳暴走",mult:3},
+  {ids:["chain","bomb4"],name:"連鎖爆弾魔",mult:2.5},
+  {ids:["vampire","curseSkull"],name:"血の契約",mult:3},
+  {ids:["luck","greed"],name:"強欲ジャックポット",mult:2},
+  {ids:["doomscroll","pushstorm"],name:"通知地獄",mult:3},
+  {ids:["phone3","doomscroll"],name:"スマホ依存MAX",mult:2.5},
+  {ids:["pity","seven3"],name:"天井777",mult:3},
+  {ids:["gacha","luck"],name:"神引き",mult:3},
+  {ids:["mirror","brain3"],name:"鏡のドパ脳",mult:3},
+  {ids:["chainbase","crossbomb"],name:"十字連鎖炉",mult:3},
+  {ids:["compound","overclock"],name:"複利暴走",mult:2.5},
+  {ids:["cursecollector","curseGlass"],name:"呪いまみれ",mult:3},
+  {ids:["feverstart","fever2"],name:"永久FEVER",mult:2.5},
+  {ids:["reroll","vampire"],name:"不死身リセマラ",mult:2},
+  {ids:["edge","corners"],name:"外周制圧",mult:2.5},
+  {ids:["crossline","core"],name:"十字ドパコア",mult:2.5},
+  {ids:["misscharge","fullcharge"],name:"溜めて解放",mult:2.5},
+  {ids:["misscharge","vampire"],name:"ハズレ吸血充電",mult:2.5},
+  {ids:["beatbrain","rhythmkeep"],name:"180BPM脳",mult:3},
+  {ids:["beatbrain","brain3"],name:"ビートドパ脳覚醒",mult:2.5},
+  {ids:["firebomb","inferno"],name:"炎爆連鎖MAX",mult:3},
+  {ids:["firebomb","fire4"],name:"炎上起爆バズ",mult:2.5}
+];
+function activeSynergies(){return SYNERGIES.filter(x=>x.ids.every(id=>state.relics.includes(id)))}
+
+/* ---------- Audio: SE only. Music = native Suno track via GAME_START ---------- */
+let AC=null,master;
+let seMuted=false;try{seMuted=localStorage.getItem("dopa-slot-se-muted")==="1"}catch(e){}
+function initAudio(){
+  if(AC){if(AC.state==="suspended")AC.resume();return}
+  try{
+    AC=new(window.AudioContext||window.webkitAudioContext)();
+    master=AC.createGain();master.gain.value=1.6;const comp=AC.createDynamicsCompressor();comp.threshold.value=-16;comp.knee.value=10;comp.ratio.value=14;comp.attack.value=.002;comp.release.value=.16;master.connect(comp);comp.connect(AC.destination);
+  }catch(e){}
+}
+function tone(freq,delay,dur,type="square",vol=.16,slideTo){
+  if(seMuted||!AC)return;if(AC.state==="suspended")AC.resume();const t=AC.currentTime+delay,o=AC.createOscillator(),g=AC.createGain();
+  o.type=type;o.frequency.setValueAtTime(freq,t);
+  if(slideTo)o.frequency.exponentialRampToValueAtTime(Math.max(20,slideTo),t+dur);
+  g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+dur);
+  o.connect(g).connect(master);o.start(t);o.stop(t+dur+.02);
+}
+function noiseHit(delay,dur=.1,vol=.22,high=900){
+  if(seMuted||!AC)return;const len=Math.floor(AC.sampleRate*dur),buf=AC.createBuffer(1,len,AC.sampleRate),d=buf.getChannelData(0);
+  for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*(1-i/len);
+  const src=AC.createBufferSource();src.buffer=buf;
+  const f=AC.createBiquadFilter();f.type="highpass";f.frequency.value=high;
+  const g=AC.createGain();g.gain.value=vol;src.connect(f).connect(g).connect(master);src.start(AC.currentTime+delay);
+}
+let lastDuck=0;
+function duck(strong){if(seMuted)return;const now=Date.now();if(now-lastDuck<120)return;lastDuck=now;try{notifyNativeApp(strong?"DUCK_STRONG":"DUCK_SOFT",{})}catch(e){}}
+const sfx={
+  tick(){tone(1400+Math.random()*600,0,.03,"square",.05)},
+  stop(){duck(false);this.slap(0);tone(180,0,.12,"sine",.4,60);noiseHit(0,.06,.14,700)},
+  win(big){duck(big);this.slap(big?5:2);const n=big?10:5;for(let i=0;i<n;i++)tone(523*Math.pow(2,i/6),i*.07,.22,"square",.17);tone(120,0,.3,"sine",.42,35);noiseHit(0,.16,.2,1200)},
+  jackpot(){duck(true);[523,659,784,1046,784,1046,1318,1568].forEach((f,i)=>tone(f,i*.11,.3,"square",.2));noiseHit(0,.4,.26,800);tone(90,0,.6,"sine",.5,30)},
+  lose(){tone(220,0,.22,"sawtooth",.1,110)},
+  relic(){duck(false);[784,988,1175,1568].forEach((f,i)=>tone(f,i*.08,.26,"triangle",.22))},
+  drumroll(){for(let i=0;i<16;i++)noiseHit(i*.055,.05,.16+i*.012,500)},
+  bass(){duck(true);tone(160,0,.55,"sine",.55,28);noiseHit(0,.3,.3,300)},
+  slap(step=0){ // slap bass: thumb thump + string pop + metallic snap, pitch climbs per step
+    const base=82.4*Math.pow(1.122,step); // E2 chromatic climb
+    tone(base*2,0,.16,"sine",.85,base*.55);tone(base,0,.22,"triangle",.6,base*.7);
+    tone(base*6,.012,.07,"square",.28,base*3);noiseHit(0,.05,.5,2600);noiseHit(.03,.09,.22,900);
+  },
+  chain(n){duck(true);this.slap(n+2);tone(300*Math.pow(1.5,n),0,.28,"sawtooth",.22,900*Math.pow(1.4,n));noiseHit(0,.22,.32,400)},
+  boss(){duck(true);[110,110,165,110,220].forEach((f,i)=>tone(f,i*.13,.24,"sawtooth",.28))},
+  curse(){[392,370,349,311].forEach((f,i)=>tone(f,i*.12,.3,"triangle",.24))},
+  sakibare(){duck(true); // dopa-short: short, no-gap, smooth rising charge bass -> explosion (continuous, no silence)
+    const rf=document.getElementById("redflash");if(rf){rf.classList.remove("go");void rf.offsetWidth;rf.classList.add("go")}
+    if(AC&&AC.state==="suspended")AC.resume();
+    // smooth charge: bass swell + rising sweep, overlapping into the hit (no gap/duck)
+    tone(55,0,.75,"sine",.85,110);tone(110,0,.6,"triangle",.6,220);
+    tone(330,.02,.48,"sawtooth",.22,1980);tone(660,.02,.48,"square",.16,3520);
+    tone(1046,.06,.42,"triangle",.24,3136);
+    for(let i=0;i<5;i++)tone(620*Math.pow(1.335,i),.03+i*.07,.12,"square",.18);
+    // explosion lands while charge still ringing: seamless dopa-short hit
+    tone(160,.42,.6,"sine",1.1,24);tone(80,.42,.65,"sine",.95,20);
+    noiseHit(.42,.35,.5,300);noiseHit(.42,.25,.35,1600);this.slap(8);
+    [2637,3136,4186,5274].forEach((f,i)=>tone(f,.44+i*.06,.38,"triangle",.34));
+  }
+};
+
+/* ---------- Best score + run persistence (closing the screen resumes the run) ---------- */
+const BEST_KEY="dopa-slot-best-v1";
+function loadBest(){try{const b=JSON.parse(localStorage.getItem(BEST_KEY)||"null");if(b&&isFinite(b.score))return{score:Math.floor(b.score),round:b.round||1}}catch(e){}return{score:0,round:1}}
+let best=loadBest();
+function saveBest(){ // returns true if this run set a new record
+  if(!state||state.score<=best.score)return false;
+  best={score:Math.floor(state.score),round:state.round};
+  try{localStorage.setItem(BEST_KEY,JSON.stringify(best))}catch(e){}
+  renderBest();return true;
+}
+function renderBest(){const el=$("bestLabel");if(el)el.textContent=best.score>0?("🏆 BEST "+fmt(best.score)+" ／ Round "+best.round):""}
+
+/* ---------- State ---------- */
+let state;
+function reset(){
+  state={playing:false,spinning:false,score:0,displayScore:0,spinsLeft:5,totalSpins:5,spinsDone:0,
+    streak:0,fever:0,globalMult:1,floorPay:false,comboBoost:false,bombShake:false,
+    weights:{},symMult:{},relics:[],relicPicksDone:0,totalLines:0,maxSpinGain:0,chainMax:3,chainMult:1,curseCount:0,vampire:false,missStreak:0,growthBoost:false,feverLen:3,feverMul:2.5,glass:false,nonSevenPenalty:1,bossSpin:false,bossCleared:false,maxChain:0,expanded:false,sakibareRate:.07,sakibare:false,gridSize:3,multitask:false,corners:false,core:false,longline:false,crossbomb:false,endless:0,round:1,roundSpin:0,quota:900,adReviveUsed:false,roundStartScore:0,justBonus:1,justHit:false,sinceSakibare:0,doomscroll:false,pushstorm:false,gachaSym:null,pity:false,reroll:false,rerollUsed:false,mirror:false,edge:false,crossline:false,chainBase:2,streakShield:false,shieldUsed:false,compound:false,relicHunter:false,curseCollector:false,bossInsurance:false,feverSakibare:false,noStreak:false,missCharge:false,charge:0,chargeRate:.8,fullCharge:false,beatBrain:false,rhythmKeep:false,justStreak:0,justFever:false,fireBomb:false,inferno:false,bombTrail:false,
+    grid:Array(9).fill("phone"),phase:"start",relicPicks:null,pendingGrid:null,pendingTransition:false,needRelic:false,settling:false};
+  for(const k of SYM_KEYS){state.weights[k]=SYMBOLS[k].weight;state.symMult[k]=1}
+  buildGrid();renderRelics();updateHud();setMsg("Round1 目標 +900 を5スピンで突破せよ！ 超過分は50%繰り越し",true);
+  document.body.classList.remove("fever","boss");
+}
+function fmt(n){
+  if(!isFinite(n))return"∞";
+  if(n>=1e12)return(n/1e12).toFixed(2)+"T";
+  if(n>=1e9)return(n/1e9).toFixed(2)+"B";
+  if(n>=1e6)return(n/1e6).toFixed(2)+"M";
+  if(n>=1e3)return(n/1e3).toFixed(1)+"K";
+  return String(Math.floor(n));
+}
+function currentMult(){
+  const growth=1+state.spinsDone*(state.growthBoost?.12:.06);
+  const streakBonus=state.noStreak?1:1+state.streak*(state.comboBoost?.16:.08);
+  const feverMul=state.fever>0?state.feverMul:1;
+  let synergy=1+state.relics.length*.12+(state.relics.length>=3?.4:0);
+  for(const x of activeSynergies())synergy*=x.mult;
+  if(state.curseCount>=2)synergy*=2; // curse build bonus
+  if(state.curseCollector)synergy*=Math.pow(2,state.curseCount);
+  const rhythm=state.rhythmKeep?1+state.justStreak*.3:1;
+  return growth*streakBonus*state.globalMult*feverMul*synergy*rhythm*(state.bossSpin?5:1);
+}
+function updateHud(){
+  $("score").textContent=fmt(state.displayScore);
+  $("spins").textContent=state.spinsLeft;
+  $("mult").textContent="×"+currentMult().toFixed(1)+(state.fever>0?" FEVER":"");
+  const gained=Math.max(0,state.score-state.roundStartScore);
+  $("quotaText").textContent="♾️ ROUND "+state.round+" 目標 +"+fmt(state.quota)+" ／ 現在 +"+fmt(gained)+(gained>=state.quota?" 達成!":" あと"+fmt(state.quota-gained));
+  $("quotaFill").style.width=Math.min(100,gained/state.quota*100)+"%";
+}
+function setMsg(main,small){
+  $("msg").innerHTML=small?"<small>"+main+"</small>":main;
+}
+
+/* ---------- Grid ---------- */
+const cells=[];
+function buildGrid(){
+  const frame=$("frame");frame.innerHTML="";cells.length=0;
+  const n=state.gridSize;frame.style.gridTemplateColumns=`repeat(${n},1fr)`;frame.style.gridTemplateRows=`repeat(${n},1fr)`;
+  for(let i=0;i<n*n;i++){
+    const d=document.createElement("div");d.className="cell";
+    d.innerHTML=SYMBOLS[state.grid[i]].svg;
+    frame.appendChild(d);cells.push(d);
+  }
+  $("lineSvg").innerHTML="";$("lineSvg").setAttribute("viewBox","0 0 300 300");
+}
+function resizeGrid(n){
+  const old=state.grid,oldN=state.gridSize;
+  state.gridSize=n;state.grid=Array.from({length:n*n},(_,i)=>{
+    const r=Math.floor(i/n),c=i%n;
+    return (r<oldN&&c<oldN&&old[r*oldN+c])?old[r*oldN+c]:"phone";
+  });
+  buildGrid();
+}
+function setCell(i,key){
+  state.grid[i]=key;
+  cells[i].innerHTML=SYMBOLS[key].svg;
+  cells[i].style.borderColor=SYMBOLS[key].color+"88";
+}
+function rollSymbol(){
+  let total=0;for(const k of SYM_KEYS)total+=state.weights[k];
+  let r=Math.random()*total;
+  for(const k of SYM_KEYS){r-=state.weights[k];if(r<=0)return k}
+  return "phone";
+}
+function clearWins(){
+  for(const c of cells)c.classList.remove("win");
+  $("lineSvg").innerHTML="";
+}
+
+/* ---------- Effects ---------- */
+function shake(big){
+  const app=$("app");app.classList.remove("shake");void app.offsetWidth;app.classList.add("shake");
+  if(big){const f=$("flash");f.classList.remove("go");void f.offsetWidth;f.classList.add("go")}
+}
+const conf=$("confetti"),cctx=conf.getContext("2d");let parts=[],confRaf=0;
+function confettiBurst(n){
+  conf.width=innerWidth;conf.height=innerHeight;
+  for(let i=0;i<n;i++)parts.push({x:innerWidth/2+(Math.random()-.5)*innerWidth*.6,y:innerHeight*.42,
+    vx:(Math.random()-.5)*560,vy:-240-Math.random()*420,life:1+Math.random()*.7,
+    hue:Math.random()*360,size:4+Math.random()*7,rot:Math.random()*6.28});
+  if(parts.length>260)parts.splice(0,parts.length-260);
+  if(!confRaf)confFrame(performance.now());
+}
+let confLast=0;
+function confFrame(now){
+  const dt=Math.min(.033,(now-confLast)/1000||.016);confLast=now;
+  cctx.clearRect(0,0,conf.width,conf.height);
+  parts=parts.filter(p=>p.life>0);
+  for(const p of parts){
+    p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=980*dt;p.life-=dt;p.rot+=dt*9;
+    cctx.save();cctx.translate(p.x,p.y);cctx.rotate(p.rot);
+    cctx.fillStyle=`hsl(${p.hue} 100% 65%)`;cctx.fillRect(-p.size/2,-p.size/2,p.size,p.size*.6);cctx.restore();
+  }
+  confRaf=parts.length?requestAnimationFrame(confFrame):0;
+  if(!parts.length)cctx.clearRect(0,0,conf.width,conf.height);
+}
+const BEAT_MS=60000/180,HALF_BEAT_MS=BEAT_MS/2; // 180BPM: beat 333ms, half beat 166ms
+function countUpScore(){ // Balatro-style: score lands in chunky 166ms half-beat steps
+  clearInterval(countUpScore._iv);
+  const from=state.displayScore,to=state.score;
+  if(to<=from){state.displayScore=to;updateHud();return}
+  const steps=to-from>1000000?8:5;let i=0;
+  const tick=()=>{
+    i++;const p=i/steps;
+    state.displayScore=from+(to-from)*(1-Math.pow(1-p,2.2));
+    if(i>=steps){state.displayScore=to;clearInterval(countUpScore._iv)}
+    const el=$("score");el.classList.remove("pop");void el.offsetWidth;el.classList.add("pop");
+    sfx.slap(i);tone(440*Math.pow(1.334,i),0,.16,"square",.13);
+    updateHud();
+  };
+  tick();countUpScore._iv=setInterval(tick,HALF_BEAT_MS);
+}
+function chainOverflow(chain){
+  const el=$("chainBurst");el.textContent="CHAIN ×"+Math.round(Math.pow(state.chainBase,chain))+"!!";
+  el.classList.remove("go");void el.offsetWidth;el.classList.add("go");
+  confettiBurst(50+chain*45);shake(chain>=2);
+  notifyNativeApp("HAPTIC_IMPACT",{intensity:chain>=2?"heavy":"medium"});
+}
+
+function floatGain(text){const f=$("floatGain");f.textContent=text;f.classList.remove("go");void f.offsetWidth;f.classList.add("go")}
+/* ---------- Spin ---------- */
+function spin(){
+  if(!state.playing||state.spinning||state.spinsLeft<=0)return;
+  initAudio();
+  state.spinning=true;state.justBonus=1;state.justHit=false;state.spinsLeft--;state.spinsDone++;state.roundSpin++;
+  state.bossSpin=(state.spinsLeft===0); // BOSS is the round's final spin, even if extra spins shifted roundSpin
+  document.body.classList.toggle("boss",state.bossSpin);
+  $("spinBtn").disabled=true;clearWins();updateHud();
+  if(state.bossSpin){setMsg("👹 BOSS SPIN!! 配当×5");sfx.boss();shake(true);confettiBurst(90)}
+  else setMsg("回転中… 180BPMビートで盤面タップ停止！",true);
+  notifyNativeApp("HAPTIC_IMPACT",{intensity:state.bossSpin?"heavy":"light"});
+
+  const savedWeights={...state.weights};
+  if(state.bossSpin){state.weights.seven*=3;state.weights.skull*=2;state.weights.brain*=4;state.weights.bomb*=2}
+  if(state.pity&&state.missStreak>0){const p=1+state.missStreak*.8;state.weights.seven*=p;state.weights.skull*=p;state.weights.brain*=p}
+  const N=state.gridSize;const final=Array.from({length:N*N},rollSymbol);
+  state.weights=savedWeights;
+  state.sinceSakibare++;
+  state.sakibare=Math.random()<(state.feverSakibare&&state.fever>0?Math.max(state.sakibareRate,.35):state.sakibareRate)||state.sinceSakibare>=15; // pity: guaranteed by 15th spin
+  if(state.sakibare)state.sinceSakibare=0;
+  if(state.sakibare){
+    const row=Math.floor(Math.random()*N),sym=Math.random()<.4?"seven":rollSymbol();
+    for(let c=0;c<N;c++)final[row*N+c]=sym;
+    const bo=$("blackout");bo.classList.remove("go");void bo.offsetWidth;bo.classList.add("go");
+    sfx.sakibare();notifyNativeApp("HAPTIC_IMPACT",{intensity:"heavy"});
+    setTimeout(()=>{setMsg("🌈 先バレ確定!!");shake(true);confettiBurst(140)},450);
+  }
+  state.pendingGrid=[...final];saveRun(); // checkpoint: closing mid-spin resumes this exact spin
+  const colStop=Array.from({length:N},(_,i)=>340+i*180);
+  let reach=false,stoppedCols=0,settled=false;
+  for(const c of cells)c.classList.add("spinning");
+  const reelTimer=setInterval(()=>{
+    for(let i=0;i<N*N;i++)if(i%N>=stoppedCols)setCell(i,rollSymbol());
+    if(!state.sakibare)sfx.tick(); // tick muted during sakibare
+  },60);
+  const timers=[];
+  spinCtx={t0:performance.now(),final,N,stopped:()=>stoppedCols,
+    stopNow(){ // beat tap stop: slam remaining columns, judge JUST on 180BPM grid
+      if(settled||stoppedCols>=N)return;
+      const phase=(performance.now()-(window.beatEpoch||spinCtx.t0))%BEAT_MS; // judge on global beat clock, not spin start
+      const dist=Math.min(phase,BEAT_MS-phase);
+      if(dist<=65){state.justBonus=1.05;state.justHit=true; // +5% only: balance sim roughly unchanged
+        const j=$("justFlash");j.classList.remove("go");void j.offsetWidth;j.classList.add("go");
+        sfx.slap(7);setMsg("🎯 JUST STOP!! 配当+5%");confettiBurst(80);
+        notifyNativeApp("HAPTIC_IMPACT",{intensity:"heavy"});}
+      else if(dist<=125){sfx.slap(4);setMsg("GREAT STOP!")}
+      timers.forEach(clearTimeout);clearInterval(reelTimer);
+      for(let col=stoppedCols;col<N;col++)setTimeout(()=>stopCol(col), (col-stoppedCols)*45);
+    }};
+  const stopCol=(col)=>{
+      if(col<stoppedCols)return;
+      stoppedCols=col+1;
+      for(let row=0;row<N;row++){
+        const i=row*N+col;
+        cells[i].classList.remove("spinning");
+        setCell(i,final[i]);
+        cells[i].classList.remove("stop");void cells[i].offsetWidth;cells[i].classList.add("stop");
+      }
+      if(col===N-1)clearInterval(reelTimer);
+      sfx.stop();
+      notifyNativeApp("HAPTIC_IMPACT",{intensity:"light"});
+      if(col===N-2){
+        reach=linesFor(N).some(line=>{
+          const stopped=line.filter(i=>i%N<N-1),last=line.filter(i=>i%N===N-1);
+          if(last.length!==1||stopped.length!==N-1)return false;
+          const syms=stopped.map(i=>final[i]).filter(x=>x!=="brain");
+          return syms.length>=2&&syms.every(x=>x===syms[0]);
+        });
+        if(reach){
+          setMsg("🔥 リーチ!!");sfx.drumroll();shake(false);
+          notifyNativeApp("HAPTIC_IMPACT",{intensity:"medium"});
+          document.body.classList.add("fever");
+        }
+      }
+      if(col===N-1&&!settled){
+        settled=true;clearInterval(reelTimer);
+        if(reach&&state.fever<=0)document.body.classList.remove("fever");
+        setTimeout(()=>settle(final),150);
+      }
+  };
+  colStop.forEach((ms,col)=>{
+    if(col===N-1)timers.push(setTimeout(()=>{if(reach&&stoppedCols<N)timers.push(setTimeout(()=>stopCol(col),900));else stopCol(col)},ms));
+    else timers.push(setTimeout(()=>stopCol(col),ms));
+  });
+}
+let spinCtx=null;
+function evaluateGrid(grid){
+  const wins=[];
+  const N=state.gridSize;for(const line of ((state.expanded&&N===5)?linesFor(N).concat(EXTRA_LINES):linesFor(N))){
+    let best=null;
+    for(let start=0;start<N;start++){
+      let sym=null,len=0;
+      for(let k=start;k<N;k++){
+        const cur=grid[line[k]];
+        if(cur!=="brain"){if(sym===null)sym=cur;else if(cur!==sym)break}
+        len++;
+        if(len>=3&&sym&&(!best||len>best.len))best={line:line.slice(start,start+len),sym,len};
+      }
+    }
+    if(best)wins.push(best);
+  }
+  return wins;
+}
+async function settle(grid){
+  state.settling=true; // checkpoints during cascade keep the spin-start state (no double-count)
+  const mult=currentMult();
+  let wins=evaluateGrid(grid);
+  let gain=0,jackpot=false,bombWin=false,chain=0;
+  const addWins=(ws,chainLevel)=>{
+    let g=0;
+    for(const w of ws){
+      const runFactor=(w.len===5?10:w.len===4?3:1)*(state.longline&&w.len>=4?3:1);
+      let base=SYMBOLS[w.sym].base*state.symMult[w.sym]*runFactor;
+      if(w.sym!=="seven")base*=state.nonSevenPenalty;
+      const step=w.line.length>1?w.line[1]-w.line[0]:0;
+      if(state.multitask&&(step===state.gridSize+1||step===state.gridSize-1))base*=3;
+      if(state.doomscroll&&w.sym==="phone"&&w.len>=4)base*=5;
+      if(state.edge&&w.line.some(i=>{const r=Math.floor(i/state.gridSize),c=i%state.gridSize;return r===0||c===0||r===state.gridSize-1||c===state.gridSize-1}))base*=2;
+      if(state.crossline){const mid=Math.floor(state.gridSize/2);if(w.line.every(i=>Math.floor(i/state.gridSize)===mid)||w.line.every(i=>i%state.gridSize===mid))base*=4}
+      g+=base*Math.pow(state.chainBase,chainLevel)*state.chainMult;
+      if(w.sym==="seven"&&w.len>=4)jackpot=true;
+      if(w.sym==="bomb"||(state.fireBomb&&w.sym==="fire"))bombWin=true;
+      for(const i of w.line)cells[i].classList.add("win");
+      const [x1,y1]=centerFor(state.gridSize,w.line[0]),[x2,y2]=centerFor(state.gridSize,w.line[w.line.length-1]);
+      $("lineSvg").innerHTML+=`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"/>`;
+    }
+    if(ws.length>1)g*=Math.min(1+(ws.length-1)*.5,3);
+    return g;
+  };
+  gain+=addWins(wins,0);
+  if(state.mirror){const N0=state.gridSize,mirrored=grid.map((_,i)=>grid[Math.floor(i/N0)*N0+(N0-1-i%N0)]);const mw=evaluateGrid(mirrored);if(mw.length){gain+=addWins(mw,0)*.5;wins=wins.concat(mw)}}
+  if(state.pushstorm&&wins.length)gain+=grid.filter(x=>x==="phone").length*800;
+  // Chain explosions: bomb wins (or 4+ bombs) reroll neighbours, can re-trigger
+  while(chain<state.chainMax){
+    const bombCells=grid.map((x,i)=>x==="bomb"?i:-1).filter(i=>i>=0);
+    if(!(bombWin&&bombCells.length)||(chain===0&&bombCells.length<2&&!state.relics.includes("chain")&&!state.crossbomb))break;
+    chain++;state.maxChain=Math.max(state.maxChain,chain);
+    const targets=new Set(bombCells);
+    if(state.crossbomb)for(const i of bombCells){
+      // true cross: the bomb's entire row AND entire column explode
+      const r=Math.floor(i/state.gridSize),c=i%state.gridSize;
+      for(let k=0;k<state.gridSize;k++){targets.add(r*state.gridSize+k);targets.add(k*state.gridSize+c)}
+    }
+    for(const i of targets)cells[i].classList.add("explode");
+    sfx.chain(chain);chainOverflow(chain); // cascade bursts past the frame
+    await new Promise(r=>setTimeout(r,380)); // async cascade: explosion visible before reroll
+    $("lineSvg").innerHTML="";for(const c of cells)c.classList.remove("win"); // clear stale win lines before reroll
+    for(const i of targets){grid[i]=(state.bombTrail&&Math.random()<.4)?"fire":rollSymbol();setCell(i,grid[i]);cells[i].classList.remove("explode");cells[i].classList.remove("win")}
+    const chainWins=evaluateGrid(grid);
+    if(!chainWins.length)break;
+    wins=wins.concat(chainWins);
+    gain+=addWins(chainWins,chain);
+    bombWin=chainWins.some(w=>w.sym==="bomb");
+  }
+  if(state.inferno&&wins.some(w=>w.sym==="fire")&&wins.some(w=>w.sym==="bomb"))gain*=3;
+  if(state.beatBrain&&state.justHit)gain*=1+.5*grid.filter(x=>x==="brain").length;
+  if(state.missCharge&&wins.length&&state.charge>0){gain*=1+state.charge*state.chargeRate;if(state.fullCharge&&state.charge>=3){gain*=3;state.fever=Math.max(state.fever,state.feverLen)}state.charge=0}
+  gain=Math.ceil(gain*mult*state.justBonus); // JUST stop +5% max
+  const N=state.gridSize,cornerIdx=[0,N-1,N*(N-1),N*N-1];
+  if(state.corners&&cornerIdx.every(i=>grid[i]===grid[0]||grid[i]==="brain")){gain+=Math.ceil(200000*mult);setMsg("四隅制圧ボーナス！")}
+  const center=grid[Math.floor(N*N/2)];
+  if(state.core&&(center==="seven"||center==="brain"))gain+=Math.ceil(150000*mult);
+  if(state.fever>0)state.fever--;
+
+  if(wins.length||gain>0){
+    state.streak++;state.missStreak=0;state.totalLines+=wins.length;state.justStreak=state.justHit?state.justStreak+1:0;if(state.justFever&&state.justHit&&state.fever>0)state.fever++;
+    state.score+=gain;state.maxSpinGain=Math.max(state.maxSpinGain,gain);
+    const big=jackpot||wins.length>=3||gain>=1000000||chain>=2;
+    setMsg((state.justHit?"🎯 JUST +5% ":"")+(state.bossSpin?"👹 BOSS撃破!! ":jackpot?"💥 JACKPOT!! ":chain?"💣 カスケード"+chain+"連鎖 ×"+Math.pow(2,chain)+"!! ":wins.length>=3?"🔥 "+wins.length+"ライン同時!! ":"")+"+"+fmt(gain));
+    floatGain("+"+fmt(gain));
+    if(jackpot||state.bossSpin)sfx.jackpot();else sfx.win(big);
+    if(big)sfx.bass();
+    shake(big||(bombWin&&state.bombShake));
+    confettiBurst(jackpot||state.bossSpin?200:big?130:60);
+    notifyNativeApp("HAPTIC_IMPACT",{intensity:big?"heavy":"medium"});
+    if(state.bossSpin&&gain>=500000&&!state.bossCleared){
+      state.bossCleared=true;state.spinsLeft+=2;state.totalSpins+=2;
+      setMsg("👹 BOSS撃破ボーナス スピン+2！ +"+fmt(gain));
+    }
+    if(wins.length>=2&&state.fever<=0){
+      state.fever=state.feverLen;document.body.classList.add("fever");
+      setMsg("🌈 FEVER突入！ 次の"+state.feverLen+"回 ×"+state.feverMul+"  +"+fmt(gain));
+    }
+  }else{
+    if(state.reroll&&!state.rerollUsed){state.rerollUsed=true;state.spinsLeft++;state.totalSpins++;setMsg("🎲 リセマラ券発動！ スピン+1");sfx.relic()}
+    if(state.bossSpin&&state.bossInsurance){state.spinsLeft+=2;state.totalSpins+=2;setMsg("🛡 BOSS保険発動！ スピン+2");sfx.relic()}
+    if(state.streakShield&&!state.shieldUsed&&state.streak>0){state.shieldUsed=true;setMsg("🛡 連勝シールド！ 連勝維持")}
+    else state.streak=0;
+    state.missStreak++;state.justStreak=state.justHit?state.justStreak+1:0;if(state.missCharge)state.charge=Math.min(9,state.charge+1);
+    if(state.glass&&state.fever>0){state.fever=0;setMsg("呪い発動… FEVER消滅")}
+    if(state.vampire&&state.missStreak>=3){
+      state.missStreak=0;state.spinsLeft++;state.totalSpins++;
+      setMsg("🦇 吸血！ スピン+1");sfx.relic();
+    }else if(state.floorPay){
+      const consolation=Math.ceil(1000*mult);
+      state.score+=consolation;setMsg("最低保証 +"+fmt(consolation));floatGain("+"+fmt(consolation));sfx.win(false);
+    }else if(!state.glass||state.fever>0){
+      setMsg(state.bossSpin?"👹 BOSSに負けた…":"ハズレ…");sfx.lose();
+    }
+  }
+  if(state.fever<=0)document.body.classList.remove("fever");
+  document.body.classList.remove("boss");
+  const wasBoss=state.bossSpin;state.bossSpin=false;
+  countUpScore();updateHud();
+  state.spinning=false;
+
+  const needRelic=state.roundSpin%5===0&&state.spinsLeft>0;
+  state.pendingGrid=null;state.settling=false;state.pendingTransition=true;state.needRelic=needRelic;saveRun();
+  setTimeout(()=>handleTransition(),wins.length?950:300);
+}
+function handleTransition(){
+  state.pendingTransition=false;
+  {const needRelic=state.needRelic;
+    if(state.spinsLeft<=0){
+      const gained=state.score-state.roundStartScore;
+      if(gained>=state.quota){
+        const carry=Math.floor(Math.max(0,gained-state.quota)*.5); // 50% overkill carryover
+        state.round++;state.roundSpin=0;state.rerollUsed=false;state.shieldUsed=false;if(state.compound)state.globalMult*=1.6;state.quota=quotaForRound(state.round);state.roundStartScore=state.score-carry;
+        state.spinsLeft+=5;state.totalSpins+=5;
+        setMsg("🎯 クォータ達成！ Round "+state.round+" 目標 +"+fmt(state.quota)+(carry>0?" 繰り越し+"+fmt(carry):""));
+        sfx.jackpot();confettiBurst(150);offerRelics();
+      }else if(!state.adReviveUsed){
+        state.phase="revive";
+        $("reviveText").textContent="あと +"+fmt(state.quota-gained)+" で Round "+(state.round+1)+" 突破！";
+        $("revive").classList.remove("hidden");notifyNativeApp("HAPTIC_IMPACT",{intensity:"heavy"});
+      }else{setMsg("クォータ未達… やり直し！");gameOver()}
+    }
+    else if(needRelic)offerRelics();
+    else{$("spinBtn").disabled=false;updateHud()}
+  }
+  saveRun();
+}
+
+/* ---------- Relic choice ---------- */
+function offerRelics(restoredPicks=null){
+  stopAuto(); // long-press auto must not keep spinning behind the relic choice
+  $("spinBtn").disabled=true;
+  if(!restoredPicks)state.relicPicksDone++;
+  const pool=RELICS.filter(r=>!state.relics.includes(r.id));
+  const picks=restoredPicks?restoredPicks.map(id=>RELICS.find(r=>r.id===id)).filter(Boolean):[];
+  if(!restoredPicks&&state.relicPicksDone>=2){const curses=pool.filter(r=>r.curse);if(curses.length)picks.push(curses[Math.floor(Math.random()*curses.length)])}
+  const ownedBuilds=new Set(state.relics.map(id=>RELICS.find(r=>r.id===id)?.build).filter(Boolean));
+  while(picks.length<(state.relicHunter?4:3)&&pool.length){
+    let tot=0;for(const r of pool)tot+=ownedBuilds.has(r.build)?3:1;
+    let roll=Math.random()*tot,idx=0;
+    for(let i=0;i<pool.length;i++){roll-=ownedBuilds.has(pool[i].build)?3:1;if(roll<=0){idx=i;break}}
+    const r=pool.splice(idx,1)[0];if(!picks.includes(r))picks.push(r)}
+  if(!restoredPicks)picks.sort(()=>Math.random()-.5);
+  state.phase="relic";state.relicPicks=picks.map(r=>r.id);saveRun();
+  const box=$("cards");box.innerHTML="";
+  for(const r of picks){
+    const b=document.createElement("button");b.className="card"+(r.curse?" curse":"");
+    // synergy badge: gold if this pick completes a synergy, cyan naming the partner otherwise
+    let synBadge="";
+    for(const x of SYNERGIES){
+      if(!x.ids.includes(r.id))continue;
+      const partnerId=x.ids.find(id=>id!==r.id);
+      const partner=RELICS.find(y=>y.id===partnerId);
+      if(state.relics.includes(partnerId)){synBadge=`<span class="synBadge done">⚡シナジー完成！<br>${x.name} ×${x.mult}</span>`;b.classList.add("synDone")}
+      else if(!synBadge)synBadge=`<span class="synBadge partner">⚡シナジー相手<br>${partner?partner.name:partnerId}</span>`;
+    }
+    b.innerHTML=`<div class="icon">${SYMBOLS[r.icon].svg}</div><b>${r.name}</b><span>${r.desc.replace(/\n/g,"<br>")}</span>${synBadge}`;
+    b.addEventListener("click",()=>{
+      const sizeBefore=state.gridSize;
+      r.apply(state);state.relics.push(r.id);
+      $("relicPick").classList.add("hidden");
+      const targetSize=state.spinsDone>=10?5:state.spinsDone>=5?4:3;
+      if(targetSize>state.gridSize)resizeGrid(targetSize);
+      const expandedNow=state.gridSize>sizeBefore;
+      if(expandedNow){const cu=$("cutin");cu.textContent="🎰 リール拡張!!\n"+state.gridSize+"×"+state.gridSize;cu.classList.remove("hidden");setTimeout(()=>cu.classList.add("hidden"),1300);confettiBurst(140);sfx.jackpot()}
+      state.phase="playing";state.relicPicks=null;
+      renderRelics();updateHud();saveRun();
+      setMsg((expandedNow?"🎰 リール拡張！ "+state.gridSize+"×"+state.gridSize+"!! ":"")+(r.curse?"☠️ 呪い":"レリック")+"「"+r.name+"」獲得！");
+      if(r.curse)sfx.curse();else sfx.relic();shake(false);confettiBurst(70);
+      notifyNativeApp("HAPTIC_IMPACT",{intensity:"heavy"});
+      if(state.spinsLeft<=0)gameOver();else $("spinBtn").disabled=false;
+    });
+    box.appendChild(b);
+  }
+  $("relicPick").classList.remove("hidden");
+  notifyNativeApp("HAPTIC_IMPACT",{intensity:"medium"});
+}
+function showRelicTip(html){$("relicTipCard").innerHTML=html+"<small>タップで閉じる</small>";$("relicTip").classList.remove("hidden");sfx.relic()}
+function renderRelics(){
+  const box=$("relics");box.innerHTML="";
+  for(const id of state.relics){
+    const r=RELICS.find(x=>x.id===id);if(!r)continue;
+    const b=document.createElement("button");b.className="relicChip";b.textContent=(r.curse?"☠️":"")+r.name;
+    b.addEventListener("click",()=>showRelicTip(`<div class="icon">${SYMBOLS[r.icon].svg}</div><b>${r.name}</b><span>${r.desc.replace(/\n/g,"<br>")}</span>`));
+    box.appendChild(b);
+  }
+  for(const x of activeSynergies()){
+    const b=document.createElement("button");b.className="synChip";b.textContent="⚡"+x.name+" ×"+x.mult;
+    b.addEventListener("click",()=>showRelicTip(`<b>⚡${x.name}</b><span>シナジー発動中<br>全体倍率 ×${x.mult}<br>条件: ${x.ids.map(id=>RELICS.find(r=>r.id===id)?.name||id).join(" ＋ ")}</span>`));
+    box.appendChild(b);
+  }
+}
+
+/* ---------- Endless quota ---------- */
+function quotaForRound(r){const base=[900,100000,12000000,60000000];return r<=4?base[r-1]:Math.ceil(60000000*Math.pow(5.5,r-4))} // R4 eased 220M->90M->60M (user: too hard). Sim 2k runs random relics: reach R5 17.3% no-revive / 32.6% ad revive; R4 clear among reachers 48.3% / 55.4% (was 30.3% / 36.7% at 220M, 3k runs); 50% overkill carryover
+
+/* ---------- Run persistence: closing the screen resumes the same run ---------- */
+const RUN_KEY="dopa-slot-run-v1";
+function saveRun(){
+  if(!state||state.settling)return; // mid-cascade: keep spin-start checkpoint
+  try{localStorage.setItem(RUN_KEY,JSON.stringify({v:1,savedAt:Date.now(),state:{...state,spinning:false,settling:false,displayScore:state.score},msg:$("msg").innerHTML,result:$("result").innerHTML}))}catch(e){}
+}
+window.__saveGameState=saveRun;
+function clearRun(){try{localStorage.removeItem(RUN_KEY)}catch(e){}}
+function restoreRun(){
+  let s=null;try{s=JSON.parse(localStorage.getItem(RUN_KEY)||"null")}catch(e){}
+  if(!s||s.v!==1||!s.state||typeof s.state.score!=="number")return false;
+  const fresh=state;state={...fresh,...s.state,spinning:false,settling:false,displayScore:s.state.score};
+  const n=[3,4,5].includes(state.gridSize)?state.gridSize:3;state.gridSize=n;
+  state.grid=Array.from({length:n*n},(_,i)=>SYMBOLS[state.grid?.[i]]?state.grid[i]:"phone");
+  if(state.pendingGrid)state.pendingGrid=Array.from({length:n*n},(_,i)=>SYMBOLS[state.pendingGrid[i]]?state.pendingGrid[i]:"phone");
+  buildGrid();renderRelics();renderBest();updateHud();
+  document.body.classList.toggle("fever",state.fever>0);document.body.classList.remove("boss");
+  if(s.msg)$("msg").innerHTML=s.msg;
+  for(const id of ["start","over","relicPick","revive","relicTip"])$(id).classList.add("hidden");
+  const phase=state.phase||"playing";
+  if(phase==="start"||(!state.playing&&phase!=="over"&&phase!=="revive")){$("start").classList.remove("hidden");$("spinBtn").disabled=true;return true}
+  if(phase==="over"){$("result").innerHTML=s.result||"";$("over").classList.remove("hidden");$("spinBtn").disabled=true;return true}
+  if(phase==="revive"){state.adReviveUsed=false;const b=$("adReviveBtn");b.disabled=false;b.textContent="🎬 広告を見て +3スピン復活（1回だけ）";
+    $("reviveText").textContent="あと +"+fmt(Math.max(0,state.quota-(state.score-state.roundStartScore)))+" で Round "+(state.round+1)+" 突破！";
+    $("revive").classList.remove("hidden");$("spinBtn").disabled=true;return true}
+  state.playing=true;
+  if(phase==="relic"&&state.relicPicks?.length){offerRelics(state.relicPicks);return true}
+  if(state.pendingGrid){$("spinBtn").disabled=true;const g=state.pendingGrid;setTimeout(()=>settle(g),350);return true} // resume exact spin outcome
+  if(state.pendingTransition){$("spinBtn").disabled=true;setTimeout(handleTransition,350);return true}
+  $("spinBtn").disabled=state.spinsLeft<=0;
+  return true;
+}
+/* ---------- Flow ---------- */
+function rankFor(score){
+  return score>=15000000?"SSS":score>=5000000?"SS":score>=1500000?"S":score>=300000?"A":"B";
+}
+function gameOver(){
+  stopAuto(); // long-press auto must not survive game over / retry
+  $("spinBtn").disabled=true;
+  if(!state.playing)return;state.playing=false;
+  const rank=rankFor(state.score);
+  const newRecord=saveBest();
+  $("result").innerHTML=`<div id="rankBig">${rank}</div>SCORE ${fmt(state.score)}<br>最大1回 +${fmt(state.maxSpinGain)}<br>そろったライン ${state.totalLines}本・最大${state.maxChain}連鎖`+`<br>Endless Round ${state.round} 目標 +${fmt(state.quota)}`+
+    (state.relics.length?`<br>レリック ${state.relics.map(id=>RELICS.find(r=>r.id===id)?.name).filter(Boolean).join(" / ")}`:"")+
+    `<br>🏆 BEST ${fmt(best.score)} ／ Round ${best.round}`+(newRecord?`<br><span style="color:#ffea00">🎉 NEW RECORD!!</span>`:"");
+  state.phase="over";
+  $("over").classList.remove("hidden");saveRun();
+  if(rank==="SSS"||rank==="SS"){confettiBurst(180);sfx.jackpot()}
+  notifyNativeApp("GAME_OVER",{score:Math.floor(state.score),rank,maxSpinGain:Math.floor(state.maxSpinGain),
+    totalLines:state.totalLines,spins:state.totalSpins,round:state.round,quota:state.quota,roundGain:Math.max(0,Math.floor(state.score-state.roundStartScore)),relics:state.relics,synergies:activeSynergies().map(x=>x.name),maxChain:state.maxChain,bossCleared:state.bossCleared});
+}
+function start(){
+  stopAuto();
+  initAudio();if(AC)AC.resume();
+  clearRun();reset();state.playing=true;state.phase="playing"; // retry/start = fresh run; closing the screen resumes
+  $("start").classList.add("hidden");$("over").classList.add("hidden");$("relicPick").classList.add("hidden");$("revive").classList.add("hidden");$("relicTip").classList.add("hidden");
+  $("spinBtn").disabled=false;updateHud();saveRun();
+  notifyNativeApp("GAME_START",{});
+}
+let holdTimer=0,autoTimer=0,held=false;
+function stopAuto(){clearTimeout(holdTimer);clearInterval(autoTimer);holdTimer=autoTimer=0;held=false}
+$("spinBtn").addEventListener("pointerdown",e=>{
+  e.preventDefault();
+  if($("spinBtn").disabled)return; // disabled (spinning/relic/game over): never queue a tap or auto
+  held=false;
+  holdTimer=setTimeout(()=>{held=true;setMsg("長押しオート中…",true);
+    autoTimer=setInterval(()=>{if(!$("spinBtn").disabled)spin()},120);
+    if(!$("spinBtn").disabled)spin();
+  },350);
+});
+["pointerup","pointercancel","pointerleave"].forEach(ev=>$("spinBtn").addEventListener(ev,()=>{
+  const wasHeld=held;stopAuto();
+  if(!wasHeld&&!$("spinBtn").disabled)spin();
+}));
+let adRevivePending=false;
+function grantAdRevive(){
+  if(!adRevivePending)return;adRevivePending=false;
+  notifyNativeApp("REWARD_EARNED",{placement:"revive",spins:3});
+  state.adReviveUsed=true;state.phase="playing";
+  state.spinsLeft+=3;state.totalSpins+=3;state.playing=true;saveRun();
+  const btn=$("adReviveBtn");
+  $("revive").classList.add("hidden");btn.disabled=false;btn.textContent="🎬 広告を見て +3スピン復活（1回だけ）";
+  $("spinBtn").disabled=false;setMsg("🎬 復活！ スピン+3");sfx.jackpot();confettiBurst(120);updateHud();
+}
+window.onAdRewardEarned=()=>grantAdRevive();
+window.onAdRewardFailed=()=>{
+  if(!adRevivePending)return;adRevivePending=false;
+  const btn=$("adReviveBtn");btn.disabled=false;btn.textContent="🎬 広告を見て +3スピン復活（1回だけ）";
+  setMsg("広告を見終わらなかった…もう一度どうぞ");
+};
+$("adReviveBtn").addEventListener("click",()=>{
+  if(state.adReviveUsed||adRevivePending)return;
+  adRevivePending=true;
+  const btn=$("adReviveBtn");btn.disabled=true;btn.textContent="🎬 広告を読み込み中…";
+  notifyNativeApp("REQUEST_REWARD_AD",{placement:"revive",spins:3});
+  if(!window.GameBridge?.postMessage){
+    // Browser playtest only: 3s placeholder.
+    let n=3;btn.textContent="🎬 広告再生中… "+n;
+    const iv=setInterval(()=>{n--;if(n>0){btn.textContent="🎬 広告再生中… "+n;return}
+      clearInterval(iv);grantAdRevive();
+    },1000);
+  }
+});
+$("giveUpBtn").addEventListener("click",()=>{$("revive").classList.add("hidden");gameOver()});
+$("relicTip").addEventListener("click",()=>$("relicTip").classList.add("hidden"));
+$("startBtn").addEventListener("click",start);
+$("retryBtn").addEventListener("click",start);
+function closePayload(){ // single CLOSE_GAME payload for every close path (× button / reward button)
+  saveRun();saveBest();
+  return{score:Math.floor(state?state.score:0),rank:state?rankFor(state.score):"B",
+    round:state?state.round:1,maxSpinGain:Math.floor(state?state.maxSpinGain:0),
+    totalLines:state?state.totalLines:0,maxChain:state?state.maxChain:0,
+    bestScore:best.score,bestRound:best.round};
+}
+$("rewardBtn").addEventListener("click",()=>notifyNativeApp("CLOSE_GAME",closePayload()));
+$("close").addEventListener("click",()=>notifyNativeApp("CLOSE_GAME",closePayload()));
+document.addEventListener("pointerdown",()=>{initAudio();if(AC&&AC.state==="suspended")AC.resume()},{passive:true});
+document.addEventListener("touchmove",e=>e.preventDefault(),{passive:false});
+document.addEventListener("gesturestart",e=>e.preventDefault());
+document.addEventListener("visibilitychange",()=>{
+  if(document.hidden)saveRun(); // screen closed / backgrounded: persist the run
+  if(!AC)return;
+  if(document.hidden)AC.suspend();else if(state&&state.playing)AC.resume();
+});
+window.addEventListener("pagehide",saveRun);
+window.addEventListener("beforeunload",saveRun);
+setInterval(saveRun,1000);
+/* 180BPM pulse driver: toggle body.beat every half beat (166ms) */
+setInterval(()=>{const ph=((performance.now()-(window.beatEpoch||0))%BEAT_MS+BEAT_MS)%BEAT_MS;document.body.classList.toggle("beat",ph<HALF_BEAT_MS)},42);
+$("frameWrap").addEventListener("pointerdown",e=>{
+  if(state&&state.spinning&&spinCtx){e.preventDefault();spinCtx.stopNow()}
+});
+function renderSeMute(){const b=$("seMute");b.textContent=seMuted?"SE OFF":"SE ON";b.classList.toggle("muted",seMuted);b.setAttribute("aria-pressed",String(seMuted))}
+$("seMute").addEventListener("click",e=>{e.stopPropagation();seMuted=!seMuted;try{localStorage.setItem("dopa-slot-se-muted",seMuted?"1":"0")}catch(err){}renderSeMute();if(!seMuted){initAudio();sfx.relic()}});
+renderSeMute();renderBest();
+reset();
+const restoredRun=restoreRun();
+if(!restoredRun&&(window.GameBridge||window.ReactNativeWebView||window.webkit?.messageHandlers?.gameBridge))start(); // app tab START already pressed: no second START
+if(restoredRun)notifyNativeApp("GAME_START",{}); // resumed run: music back on
+if(new URLSearchParams(location.search).has("playtest"))window.__slot={get state(){return state},saveRun,restoreRun,start,spin};
+(function(){const box=$("startParticles"),colors=["#ff0055","#ffea00","#00e5ff","#ff4dff","#00e676"];
+for(let i=0;i<24;i++){const d=document.createElement("i"),sz=4+Math.random()*11;
+d.style.left=(Math.random()*100)+"%";d.style.width=d.style.height=sz+"px";
+d.style.background=d.style.color=colors[i%colors.length];
+d.style.animationDuration=(2.4+Math.random()*3.4)+"s";d.style.animationDelay=(-Math.random()*5)+"s";
+box.appendChild(d)}})();
+</script>
+</body>
+</html>

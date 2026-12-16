@@ -40,6 +40,14 @@ button{width:100%;border:0;border-radius:18px;padding:18px;font-size:20px;font-w
 <!-- Google AdSense: 7028908899982697 を AdSense のパブリッシャーID（数字部分）に置換すること -->
 <meta name="google-adsense-account" content="ca-pub-7028908899982697">
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-7028908899982697" crossorigin="anonymous"></script>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0b0714">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="ドパガキ">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" href="icons/icon-192.png">
 </head>
 <body><main class="wrap">
 <section class="hero">
@@ -91,6 +99,30 @@ button{width:100%;border:0;border-radius:18px;padding:18px;font-size:20px;font-w
 
 <p class="note">※エンタメ診断です。医学的な診断ではありません。回答はこのページ内だけで計算し、送信しません。<br>
 <a href="privacy.html">プライバシーポリシー</a></p>
+<section class="card" id="pwaCard">
+<h2>アプリみたいに使える</h2>
+<p class="sub">ホーム画面に追加すると、アイコンから全画面で開ける。iPhoneでもOK。診断もゲームもオフラインで遊べる。</p>
+<button id="installBtn" type="button" style="display:none">ホーム画面に追加する</button>
+<p class="sub" id="iosHint" style="display:none;margin-top:12px">iPhoneはSafariで開いて、共有ボタン →「ホーム画面に追加」を押してね。</p>
+<p class="sub" id="installedMsg" style="display:none;margin-top:12px">ホーム画面から起動中！</p>
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px">
+<a class="download-btn" href="games/slot.html" style="text-decoration:none">DOPA SLOT</a>
+<a class="download-btn" href="games/chain.html" style="text-decoration:none">DOPA CHAIN</a>
+</div>
+</section>
+<script>
+(function(){
+  if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(function(){});
+  var btn=document.getElementById("installBtn"),ios=document.getElementById("iosHint"),done=document.getElementById("installedMsg");
+  var standalone=window.matchMedia("(display-mode: standalone)").matches||window.navigator.standalone===true;
+  if(standalone){done.style.display="block";return;}
+  var deferred=null;
+  window.addEventListener("beforeinstallprompt",function(e){e.preventDefault();deferred=e;btn.style.display="block";});
+  btn.addEventListener("click",function(){if(!deferred)return;deferred.prompt();deferred.userChoice.then(function(){deferred=null;btn.style.display="none";});});
+  var isIOS=/iPhone|iPad|iPod/.test(navigator.userAgent);
+  if(isIOS)ios.style.display="block";
+})();
+</script>
 </main>
 <script>
 const $=id=>document.getElementById(id);

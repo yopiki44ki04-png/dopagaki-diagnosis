@@ -1,0 +1,1057 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>DOPA CHAIN</title>
+<style>
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;height:100%;overflow:hidden;background:#07031d;color:#fff;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;touch-action:none;overscroll-behavior:none}
+  body{background:radial-gradient(circle at 50% -10%,#5b21b6 0,#1e1b4b 42%,#07031d 78%)}
+  #app{height:100dvh;display:flex;flex-direction:column;padding:max(6px,env(safe-area-inset-top)) 10px max(6px,env(safe-area-inset-bottom));gap:6px}
+  header{display:grid;grid-template-columns:74px 1fr 44px;align-items:center;gap:8px;min-height:38px}
+  h1{margin:0;text-align:center;font-size:clamp(24px,7vw,34px);line-height:1;font-weight:950;font-style:italic;letter-spacing:.02em;text-shadow:0 3px 0 #7c3aed,0 0 22px #ec4899;transform:scale(var(--beat,1));transition:transform 70ms}
+  button{border:1px solid #ffffff55;background:#ffffff18;color:#fff;border-radius:999px;font-weight:900;cursor:pointer}
+  #seBtn{height:38px;font-size:13px}
+  #close{width:42px;height:42px;font-size:24px;line-height:1}
+  #hud{display:grid;grid-template-columns:1.35fr .8fr 1fr;gap:8px}
+  .stat{background:#0f0a2add;border:1px solid #8b5cf666;border-radius:14px;padding:4px 10px;text-align:center;box-shadow:inset 0 0 18px #7c3aed33}
+  .stat small{display:block;color:#c4b5fd;font-size:10px;font-weight:900;letter-spacing:.14em}
+  .stat b{display:block;font-size:clamp(18px,5.4vw,26px);line-height:1.05;font-variant-numeric:tabular-nums}
+  #chainStat.hot{border-color:#facc15;box-shadow:0 0 18px #f59e0b88,inset 0 0 18px #f59e0b44}
+  #meters{display:grid;gap:5px}
+  .meter{position:relative;height:16px;border:1px solid #7c3aed88;border-radius:999px;background:#050216d9;overflow:hidden}
+  .meter i{position:absolute;inset:2px auto 2px 2px;width:0;border-radius:999px}
+  .meter::after{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;background:repeating-linear-gradient(90deg,transparent 0 calc(25% - 1px),#ffffff4d calc(25% - 1px) 25%)}
+  #overflowFill{background:linear-gradient(90deg,#22c55e,#a3e635 45%,#facc15 68%,#f97316 85%,#ef4444)}
+  .meter.danger{border-color:#ef4444;animation:meterDanger .32s ease-in-out infinite alternate}
+  @keyframes meterDanger{from{box-shadow:0 0 4px #ef444466}to{box-shadow:0 0 16px #ef4444}}
+  #dropFill{background:linear-gradient(90deg,#22d3ee,#a78bfa,#ec4899)}
+  .meter span{position:relative;z-index:2;display:grid;place-items:center;height:100%;font-size:11px;font-weight:1000;letter-spacing:.04em;text-shadow:0 1px 3px #000}
+  #stage{position:relative;flex:1;min-height:0;border:2px solid #7c3aed88;border-radius:24px;overflow:hidden;background:linear-gradient(#160b3dcc,#09031f);box-shadow:inset 0 0 42px #4c1d9566,0 0 24px #7c3aed44}
+  canvas{display:block;width:100%;height:100%;touch-action:none}
+  #hint{position:absolute;left:50%;top:44%;transform:translateX(-50%);text-align:center;line-height:1.7;width:min(94%,360px);font-size:15px;background:#0009;border:1px solid #facc15aa;color:#fde68a;border-radius:999px;padding:8px 14px;font-weight:950;pointer-events:none;transition:opacity .35s;text-shadow:0 2px 8px #000}
+  .bannerLane{position:absolute;left:4%;right:4%;display:grid;place-items:center;pointer-events:none;font-weight:1000;font-style:italic;text-align:center;text-shadow:0 4px 0 #7c2d12,0 0 28px #facc15;opacity:0;transform:scale(.7);z-index:3}
+  #bannerSystem{top:12%;font-size:clamp(24px,7vw,38px);color:#bae6fd;text-shadow:0 3px 0 #075985,0 0 20px #22d3ee}
+  #bannerMajor{top:29%;font-size:clamp(42px,13vw,76px)}
+  #bannerCombo{top:55%;font-size:clamp(28px,8vw,44px);color:#fde68a}
+  .bannerLane.show{animation:banner .45s ease-out}
+  @keyframes banner{0%{opacity:0;transform:scale(.55) rotate(-4deg)}22%{opacity:1;transform:scale(1.12) rotate(1deg)}55%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(1.18)}}
+  .overlay{position:absolute;inset:0;display:none;place-items:center;background:#050216b8;backdrop-filter:blur(3px);z-index:5;padding:20px}
+  .overlay.show{display:grid}
+  .panel{width:min(92%,390px);background:linear-gradient(160deg,#2e1065,#111827);border:2px solid #ec4899;border-radius:26px;padding:24px;text-align:center;box-shadow:0 0 38px #ec489966}
+  .panel h2{margin:0 0 8px;font-size:38px;font-style:italic}
+  .panel p{color:#ddd6fe;line-height:1.55}
+  .bigScore{font-size:48px;font-weight:1000;color:#facc15;text-shadow:0 0 20px #f59e0b}
+  .action{display:block;width:100%;border:0;margin-top:12px;padding:15px 18px;font-size:17px;background:linear-gradient(90deg,#f59e0b,#ec4899);box-shadow:0 6px 22px #ec489955}
+  .action.secondary{background:#312e81;border:1px solid #818cf8;box-shadow:none}
+  .action:disabled{opacity:.45}
+  #sameRainBtn{flex:0 0 auto;width:100%;padding:10px 16px;font-size:15px;border:2px solid #facc15;background:linear-gradient(90deg,#dc2626,#ec4899);box-shadow:0 0 20px #ef444488,0 6px 18px #0009;animation:rushPulse .66s ease-in-out infinite alternate}
+  #sameRainBtn:disabled{animation:none;opacity:.55;filter:grayscale(.5)}
+  @keyframes rushPulse{from{transform:scale(1)}to{transform:scale(1.07)}}
+</style>
+<meta name="theme-color" content="#0b0714"><link rel="manifest" href="../manifest.webmanifest"><link rel="apple-touch-icon" href="../icons/apple-touch-icon.png">
+<a href="../index.html" style="position:fixed;left:10px;top:calc(10px + env(safe-area-inset-top));z-index:99999;background:#171126ee;color:#fff;border:1px solid #ff2e88;border-radius:999px;padding:8px 14px;font:900 14px system-ui;text-decoration:none">← 診断へ</a>
+<script>if("serviceWorker" in navigator)navigator.serviceWorker.register("../sw.js").catch(()=>{});</script>
+</head>
+<body>
+<div id="app">
+  <header>
+    <button id="seBtn" aria-label="効果音切替">SE ON</button>
+    <h1>DOPA CHAIN</h1>
+    <button id="close" aria-label="閉じる">×</button>
+  </header>
+  <section id="hud">
+    <div class="stat"><small>SCORE</small><b id="score">0</b></div>
+    <div class="stat" id="chainStat"><small>CHAIN</small><b id="chain">×1</b></div>
+    <div class="stat"><small>BEST</small><b id="best">0</b></div>
+  </section>
+  <section id="meters" aria-label="ゲーム状態">
+    <div class="meter" id="overflowMeter"><i id="overflowFill"></i><span id="overflowLabel">山の高さ 0%</span></div>
+    <div class="meter"><i id="dropFill"></i><span id="dropLabel">PHASE 1 ランダム雨</span></div>
+  </section>
+  <main id="stage">
+    <canvas id="game"></canvas>
+    <div id="hint">同じアイコンをなぞって離せ！<br><span style="color:#ec4899">●SNS</span> <span style="color:#0ea5e9">●音楽</span> <span style="color:#f59e0b">●動画</span> <span style="color:#8b5cf6">●ゲーム</span> <span style="color:#10b981">●学習</span> <span style="color:#94a3b8">●その他</span></div>
+    <div class="bannerLane" id="bannerSystem"></div>
+    <div class="bannerLane" id="bannerMajor"></div>
+    <div class="bannerLane" id="bannerCombo"></div>
+    <div class="overlay" id="overOverlay">
+      <div class="panel">
+        <h2>OVERFLOW!</h2>
+        <div class="bigScore" id="finalScore">0</div>
+        <p id="finalInfo"></p>
+        <button class="action" id="reviveBtn">🎬 広告を見て復活（1回だけ）</button>
+        <button class="action secondary" id="retryBtn">もう1回</button>
+      </div>
+    </div>
+    <div class="overlay" id="adOverlay">
+      <div class="panel">
+        <h2>広告再生中…</h2>
+        <div class="bigScore" id="adCount">3</div>
+        <p id="adRewardText">終わったら上のアイコンを吹き飛ばして復活！</p>
+      </div>
+    </div>
+  </main>
+  <button id="sameRainBtn" aria-label="広告を見て同じアイコンの雨">🎬🌧 同じアイコン雨 10秒</button>
+</div>
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+const canvas=$("game"),ctx=canvas.getContext("2d"),stage=$("stage");
+const storage={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+function notify(event,payload={}){
+  const msg=JSON.stringify({event,...payload});
+  try{window.GameBridge?.postMessage(msg)}catch(e){}
+  try{window.webkit?.messageHandlers?.gameBridge?.postMessage({event,...payload})}catch(e){}
+  try{window.ReactNativeWebView?.postMessage(msg)}catch(e){}
+  try{window.flutter_inappwebview?.callHandler("gameBridge",event,payload)}catch(e){}
+  try{window.GameChannel?.postMessage(msg)}catch(e){}
+}
+
+// CORE_START
+// Icon colours ARE the usage-time category colours (CATEGORY_META in the
+// app: sns pink / game violet / study emerald / video amber / music sky /
+// other slate), one category per icon type, so a pile reads as your day.
+const TYPES=[
+  {id:"phone",cat:"sns",color:"#ec4899",dark:"#831843",value:1},
+  {id:"bolt",cat:"music",color:"#0ea5e9",dark:"#075985",value:1},
+  {id:"fire",cat:"video",color:"#f59e0b",dark:"#78350f",value:1.15},
+  {id:"skull",cat:"game",color:"#8b5cf6",dark:"#4c1d95",value:1.3},
+  {id:"wild",cat:"study",color:"#10b981",dark:"#064e3b",value:1},
+  {id:"bomb",cat:"other",color:"#94a3b8",dark:"#334155",value:2}
+];
+function makeIcon(id,type,x,y,r,vx=0,vy=0){
+  return {id,type,x,y,r,vx,vy,angle:0,va:0,age:0,dead:false,pulse:Math.random()*6.28,sleep:false,still:0,contact:false,contactPrev:false,rain:false};
+}
+function wakeIcon(a){if(a){a.sleep=false;a.still=0}}
+// Natural ball physics (position-based dynamics). History: the original
+// solver buzzed forever; the anti-jitter version killed horizontal motion
+// with extreme drag, froze balls into immovable sleep, barely coupled
+// spin, and the renderer never rotated sprites -- balls slid and stopped
+// dead. A plain impulse solver then kept a settled pile churning at
+// ~90px/s forever (gravity momentum only escapes through the floor).
+// PBD fixes the root: velocity is derived from actual displacement, so a
+// resting pile is genuinely still, while contact-point friction converts
+// sliding into rolling (spin included), restitution is speed-dependent,
+// and sleep is only a last resort for a truly still supported ball.
+function hasSupport(icons,a,h){
+  if(a.y>=h-a.r-1.5)return true;
+  for(const b of icons){
+    if(b===a||b.dead||Math.hypot(b.vx,b.vy)>90)continue;
+    const dx=b.x-a.x,dy=b.y-a.y,min=a.r+b.r;
+    if(dy>min*.3&&dx*dx+dy*dy<(min+3)*(min+3))return true;
+  }
+  return false;
+}
+function stepPhysics(icons,w,h,dt){
+  for(const a of icons)if(!a.dead&&a.sleep&&!hasSupport(icons,a,h))wakeIcon(a);
+  const steps=Math.max(2,Math.min(6,Math.round(dt*180))),sdt=Math.min(dt,.05)/steps;
+  for(let s=0;s<steps;s++){
+    for(const a of icons){
+      if(a.dead)continue;a.age+=sdt;if(a.sleep)continue;
+      a.contact=false;a.px=a.x;a.py=a.y;a.pvx=a.vx;a.pvy=a.vy;
+      a.vy+=2350*sdt;
+      const air=Math.exp(-.06*sdt);a.vx*=air;a.vy*=air;
+      a.va*=Math.exp(-.15*sdt);
+      if(a.vy>1500)a.vy=1500;
+      a.x+=a.vx*sdt;a.y+=a.vy*sdt;a.angle+=a.va*sdt;
+    }
+    const cell=80,grid=new Map();
+    for(let i=0;i<icons.length;i++){
+      const a=icons[i];if(a.dead)continue;
+      const key=Math.floor(a.x/cell)+Math.floor(a.y/cell)*128;
+      let bucket=grid.get(key);if(!bucket){bucket=[];grid.set(key,bucket)}bucket.push(i);
+    }
+    const pairs=[];
+    for(let i=0;i<icons.length;i++){
+      const a=icons[i];if(a.dead)continue;
+      const gx=Math.floor(a.x/cell),gy=Math.floor(a.y/cell);
+      for(let oy=-1;oy<=1;oy++)for(let ox=-1;ox<=1;ox++){
+        const bucket=grid.get(gx+ox+(gy+oy)*128);if(!bucket)continue;
+        for(const j of bucket){
+          if(j<=i)continue;const b=icons[j];if(b.dead)continue;
+          const dx=b.x-a.x,dy=b.y-a.y,min=a.r+b.r;
+          if(dx*dx+dy*dy<(min+2)*(min+2))pairs.push([a,b]);
+        }
+      }
+    }
+    for(let iter=0;iter<6;iter++){
+      for(const [a,b] of pairs){
+        if(a.sleep&&b.sleep)continue;
+        let dx=b.x-a.x,dy=b.y-a.y;const min=a.r+b.r;let d2=dx*dx+dy*dy;
+        if(d2>=min*min)continue;
+        if(d2<.01){dx=.4;dy=-1;d2=1.16}
+        const d=Math.sqrt(d2),nx=dx/d,ny=dy/d,overlap=min-d;
+        const vn=(b.pvx-a.pvx)*nx+(b.pvy-a.pvy)*ny;
+        if(a.sleep&&(vn<-50||overlap>a.r*.12))wakeIcon(a);
+        if(b.sleep&&(vn<-50||overlap>b.r*.12))wakeIcon(b);
+        const wa=a.sleep?0:1,wb=b.sleep?0:1,tw=wa+wb;if(!tw)continue;
+        a.contact=b.contact=true;
+        const corr=Math.max(0,overlap-.15)*.75/tw;
+        a.x-=nx*corr*wa;a.y-=ny*corr*wa;b.x+=nx*corr*wb;b.y+=ny*corr*wb;
+      }
+      for(const a of icons){
+        if(a.dead||a.sleep)continue;
+        if(a.x<a.r){a.x=a.r;a.contact=true}
+        if(a.x>w-a.r){a.x=w-a.r;a.contact=true}
+        if(a.y>h-a.r){a.y=h-a.r;a.contact=true}
+      }
+    }
+    // Velocity from actual displacement: resting pile => zero velocity.
+    for(const a of icons){
+      if(a.dead||a.sleep)continue;
+      a.vx=(a.x-a.px)/sdt;a.vy=(a.y-a.py)/sdt;
+      if(a.y>=h-a.r-.01&&a.pvy>140)a.vy=-a.pvy*(a.pvy>320?.36:.18);
+      if((a.x<=a.r+.01&&a.pvx<-90)||(a.x>=w-a.r-.01&&a.pvx>90))a.vx=-a.pvx*.42;
+      if(a.y>=h-a.r-.01){
+        // Floor friction, load-limited: sliding becomes rolling gradually.
+        const surf=a.vx-a.va*a.r,cap=Math.max(6,Math.abs(a.pvy)*.45);
+        const jt=Math.max(-cap,Math.min(cap,-surf/3));
+        a.vx+=jt;a.va-=2*jt/a.r;
+        if(Math.abs(a.vy)<30){a.vx*=Math.exp(-.5*sdt);a.va*=Math.exp(-.5*sdt)}
+      }
+    }
+    // Pair restitution + contact-surface friction (spin coupling).
+    for(const [a,b] of pairs){
+      const dx=b.x-a.x,dy=b.y-a.y,min=a.r+b.r,d=Math.hypot(dx,dy);
+      if(d>min+1.5||d<.01)continue;
+      const nx=dx/d,ny=dy/d,tx=-ny,ty=nx;
+      const wa=a.sleep?0:1,wb=b.sleep?0:1,tw=wa+wb;if(!tw)continue;
+      const vnPre=(b.pvx-a.pvx)*nx+(b.pvy-a.pvy)*ny;
+      const vn=(b.vx-a.vx)*nx+(b.vy-a.vy)*ny;
+      let jn=0;
+      if(vnPre<-170){
+        const rest=vnPre<-420?.34:.2;jn=(-rest*vnPre-vn)/tw;
+        if(jn>0){a.vx-=jn*nx*wa;a.vy-=jn*ny*wa;b.vx+=jn*nx*wb;b.vy+=jn*ny*wb}
+      }
+      const rvx=(b.vx+b.va*ny*b.r)-(a.vx-a.va*ny*a.r);
+      const rvy=(b.vy-b.va*nx*b.r)-(a.vy+a.va*nx*a.r);
+      const tvel=rvx*tx+rvy*ty;
+      const load=Math.max(jn,Math.max(0,-vnPre)/tw,2350*sdt*.55);
+      const jt=Math.max(-load*.45,Math.min(load*.45,-tvel/(tw+2*wa+2*wb)));
+      a.vx-=jt*tx*wa;a.vy-=jt*ty*wa;b.vx+=jt*tx*wb;b.vy+=jt*ty*wb;
+      if(wa)a.va-=2*jt/a.r;
+      if(wb)b.va-=2*jt/b.r;
+    }
+  }
+  for(const a of icons){
+    if(a.dead||a.sleep)continue;
+    if(a.age>.6&&a.contact&&Math.hypot(a.vx,a.vy)<20&&Math.abs(a.va)<.35&&hasSupport(icons,a,h)){
+      a.still+=dt;
+      if(a.still>=.5){a.sleep=true;a.vx=0;a.vy=0;a.va=0}
+    }else a.still=0;
+  }
+}
+function connectedComponent(icons,start){
+  if(!start||start.type==="bomb")return start?[start]:[];
+  const seen=new Set([start.id]),out=[start],queue=[start];
+  while(queue.length){
+    const a=queue.pop();
+    for(const b of icons){
+      if(b.dead||seen.has(b.id)||(b.type!==a.type&&b.type!=="wild"))continue;
+      const dx=b.x-a.x,dy=b.y-a.y,min=(a.r+b.r)*1.22;
+      if(dx*dx+dy*dy<=min*min){seen.add(b.id);out.push(b);if(b.type===a.type)queue.push(b)}
+    }
+  }
+  return out;
+}
+// MORE EXPLOSIONS: immediate radius auto-ignition, 45ms after a blast.
+// Even a touching pair (2+) inside a wide 280px radius ignites as the
+// next wave (460px after a manual bomb), up to 28 icons per wave, with
+// no settle wait and no wave cap. Bombs remain manual-only.
+const CHAIN_RADIUS=280,BOMB_CHAIN_RADIUS=460,CHAIN_WAVE_CAP=14,CHAIN_CLUSTER_MIN=2,CHAIN_WAVE_GAP=.14;
+function chainMultiplier(wave){return Math.pow(1.75,Math.max(0,wave-1))}
+function formatMultiplier(wave){const m=chainMultiplier(wave);return m<10?m.toFixed(1).replace(/\.0$/,""):String(Math.round(m))}
+function ignitedIcons(icons,points,radius=CHAIN_RADIUS){
+  const live=icons.filter(a=>!a.dead&&a.type!=="bomb");
+  const near=a=>points.some(p=>{const dx=a.x-p.x,dy=a.y-p.y;return dx*dx+dy*dy<=radius*radius});
+  const candidates=live.filter(near);
+  // SAME-RAIN icons chain by PROXIMITY, not touch: they rain in scattered
+  // and still falling, so a touching-only cluster almost never formed and
+  // the ad reward visibly failed to chain. Any rain icons of the same type
+  // inside the blast radius count as one cluster (the stated criterion:
+  // 2+ of a type within 280px), capped per wave so it steps da-da-da.
+  const touching=(a,b)=>{if(a.rain&&b.rain&&a.type===b.type)return true;const dx=a.x-b.x,dy=a.y-b.y,min=(a.r+b.r)*1.22;return dx*dx+dy*dy<=min*min};
+  const seen=new Set(),clusters=[];
+  for(const start of candidates){
+    if(start.type==="wild"||seen.has(start.id))continue;
+    const comp=[],queue=[start];seen.add(start.id);
+    while(queue.length){
+      const a=queue.pop();comp.push(a);
+      for(const b of candidates){
+        if(b.type!==start.type||seen.has(b.id))continue;
+        if(touching(a,b)){seen.add(b.id);queue.push(b)}
+      }
+    }
+    if(comp.length>=CHAIN_CLUSTER_MIN)clusters.push(comp);
+  }
+  if(!clusters.length)return[];
+  // A wild inside the ignition radius joins the largest qualifying cluster.
+  clusters.sort((a,b)=>b.length-a.length);
+  for(const w of candidates){
+    if(w.type!=="wild")continue;
+    const host=clusters.find(c=>c.some(a=>touching(a,w)));
+    if(host)host.push(w);
+  }
+  // STAGED da-da-da chain: each wave ignites only the ONE cluster
+  // nearest the blast (capped), never everything in radius at once.
+  // The next wave is measured from that cluster after a small gap,
+  // so the chain visibly steps across the pile wave by wave.
+  const dist=a=>Math.min(...points.map(p=>Math.hypot(a.x-p.x,a.y-p.y)));
+  clusters.sort((c1,c2)=>Math.min(...c1.map(dist))-Math.min(...c2.map(dist)));
+  return clusters[0].sort((a,b)=>dist(a)-dist(b)).slice(0,CHAIN_WAVE_CAP);
+}
+function chainScore(count,wave,value=1,manual=false){
+  // Previous payout: manual traces pay best per icon; auto waves grow by
+  // x1.45 per wave instead of the collapse version's doubling billions.
+  if(manual||wave<=1)return Math.round(420*Math.pow(count,1.85)*value*(1+Math.max(0,count-8)*.08));
+  return Math.round(180*Math.pow(count,1.45)*value*chainMultiplier(wave));
+}
+function scoreValue(list){
+  if(!list.length)return 1;
+  return list.reduce((sum,a)=>sum+(TYPE_MAP[a.type]?.value||1),0)/list.length;
+}
+const TYPE_MAP=Object.fromEntries(TYPES.map(t=>[t.id,t]));
+// CORE_END
+
+let W=360,H=560,DPR=1,icons=[],particles=[],rings=[],floats=[],scoreShards=[],sprites={},bgCanvas=null,hudCache='';
+let nextId=1,score=0,displayScore=0,best=+(storage.get("dopa-chain-best-v1")||0);
+let selected=[],pointer=null,pointerPath=[],downAt=0,downPos=null,selectedBomb=null;
+let elapsed=0,spawnTimer=0,spawnCount=0,initialQueue=0,danger=0,gaugeRatio=0,over=false,paused=false,reviveUsed=false;
+let adTimer=null,adPending=false,noMoveTime=0,moveCheckTimer=0;
+let dropLevel=1,dropPatternSeq=0,phaseDropQueue=0,phaseDropTimer=0,nextSurgeAt=10,surgeFlash=0,refillHold=0,sameRainCooldown=0,sameRainUntil=0,sameRainType=null,adRewardKind=null;
+let pendingChain=null; // {wave,fireAt,points,radius} immediate radius auto-chain
+// PHASE system: every 15s the phase advances and ONLY the drop pattern
+// and amount change (rules, scoring, types and chains stay identical).
+// Five patterns cycle; each new cycle rains harder than the last.
+//   1 ランダム雨   scattered across the whole width
+//   2 左右ウェーブ entry point sweeps left<->right in a sine wave
+//   3 中央集中     funnelled into the middle
+//   4 両端ラッシュ alternating left-edge / right-edge columns
+//   5 全面豪雨     evenly spaced columns across the full width, heaviest
+const PHASE_SEC=15;
+const DROP_PATTERNS=[
+  {id:"scatter",name:"ランダム雨"},
+  {id:"wave",name:"左右ウェーブ"},
+  {id:"center",name:"中央集中"},
+  {id:"edges",name:"両端ラッシュ"},
+  {id:"deluge",name:"全面豪雨"},
+];
+function pressureAt(t){
+  const phase=1+Math.floor(t/PHASE_SEC),pattern=DROP_PATTERNS[(phase-1)%DROP_PATTERNS.length],cycle=1+Math.floor((phase-1)/DROP_PATTERNS.length);
+  const batch=Math.min(16,5+phase),interval=Math.max(.018,.072-phase*.007),targetRatio=Math.min(1.18,.76+phase*.06);
+  return{level:phase,phase,phaseDrop:[100,500,1000,5000][Math.min(phase,4)-1],pattern:pattern.id,patternName:pattern.name,cycle,batch,interval,fillInterval:Math.max(.016,interval*.72),targetRatio,capRatio:Math.min(1.34,targetRatio+.16),mult:((batch/interval)/(6/.065)).toFixed(1)};
+}
+// Entry x for the next regular/surge drop, per the current phase pattern.
+function dropPatternX(pr){
+  const seq=dropPatternSeq++,r=iconRadius(),lo=r,hi=W-r,clampX=x=>Math.max(lo,Math.min(hi,x));
+  switch(pr.pattern){
+    case "wave":return clampX(W/2+Math.sin(seq*.72)*W*.36+(Math.random()-.5)*W*.07);
+    case "center":return clampX(W/2+(Math.random()+Math.random()-1)*W*.20);
+    case "edges":return clampX(seq%2?W*(.70+Math.random()*.22):W*(.08+Math.random()*.22));
+    case "deluge":return clampX(W*((seq%7)+.5)/7+(Math.random()-.5)*W*.045);
+    default:return lo+Math.random()*(hi-lo); // scatter
+  }
+}
+const OVERFLOW_SEC=1.6;
+let maxChain=0,currentWave=1,shake=0,flash=0,blastGrace=0,beatEpoch=performance.now(),lastBeat=-1,firstExplosion=false,feverUntil=0,zoomPulse=0,hitStop=0,comboTotal=0,comboTimer=0;
+let seOn=storage.get("dopa-chain-se")!=="off",audio=null,master=null,lastBeatStyle="";
+function deadlineY(){return Math.max(26,H*.04)} // raised ceiling: deadline line stays, pile gets more headroom/chain room
+function capacityIcons(){const r=iconRadius();return Math.max(48,Math.min(220,Math.round(W*(H-deadlineY())/(4.15*r*r))))} // hex-packing geometry, not area/pi (that overcounted and killed pressure)
+function pileTopY(){const tops=icons.filter(a=>!a.dead&&a.age>.8&&a.y>0&&Math.hypot(a.vx,a.vy)<170).map(a=>a.y-a.r).sort((a,b)=>a-b);return tops.length?tops[Math.min(4,tops.length-1)]:H}
+// Gauge top is exactly the overflow check's pile top (5th-highest settled
+// icon): a looser gate made the meter hit 100% / "ライン超過" while the
+// real criterion was still well below the line, which is just a new lie.
+function gaugeTopY(){return pileTopY()}
+// 0 = empty floor, 1 = pile top exactly on the DEAD LINE.
+function pileHeightRatio(){return Math.max(0,Math.min(1,(H-gaugeTopY())/(H-deadlineY())))}
+function hasValidMove(){
+  const live=icons.filter(a=>!a.dead);
+  if(live.some(a=>a.type==="bomb"))return true;
+  if(live.some(a=>a.type==="wild")&&live.length>=2)return true;
+  for(let i=0;i<live.length;i++)for(let j=i+1;j<live.length;j++){
+    const a=live[i],b=live[j];
+    if(a.type!==b.type)continue;
+    const reach=Math.min(a.r,b.r)*2.6,dx=a.x-b.x,dy=a.y-b.y;
+    if(dx*dx+dy*dy<reach*reach)return true;
+  }
+  return false;
+}
+function clearAdTimer(){if(adTimer!==null){clearInterval(adTimer);adTimer=null}}
+
+function resize(){
+  const rect=stage.getBoundingClientRect(),oldW=W,oldH=H;
+  W=Math.max(280,rect.width);H=Math.max(380,rect.height);DPR=Math.min(devicePixelRatio||1,1.2);
+  canvas.width=Math.round(W*DPR);canvas.height=Math.round(H*DPR);
+  ctx.setTransform(DPR,0,0,DPR,0,0);
+  const r=iconRadius();
+  for(const a of icons){a.x*=W/oldW;a.y*=H/oldH;a.r=r*(a.type==="bomb"?.92:1)}
+  buildSprites();buildBackground();
+}
+function iconRadius(){return Math.max(22,Math.min(36,W*.062))} // slightly smaller icons: more board capacity / chain room for the 100-5000 phase drops
+function fmt(n){return Math.floor(n).toLocaleString("ja-JP")}
+function hud(){
+  const key=[Math.floor(displayScore),best,currentWave,selected.length>=4,seOn].join("|");
+  if(key===hudCache)return;hudCache=key;
+  $("score").textContent=fmt(displayScore);$("best").textContent=fmt(best);
+  $("chain").textContent=(elapsed<feverUntil?"FEVER ":"")+"×"+formatMultiplier(currentWave);
+  $("chainStat").classList.toggle("hot",currentWave>=2||selected.length>=4);
+  $("seBtn").textContent=seOn?"SE ON":"SE OFF";
+}
+function banner(text,lane="major"){
+  const b=$(lane==="system"?"bannerSystem":lane==="combo"?"bannerCombo":"bannerMajor");
+  b.textContent=text;b.classList.remove("show");void b.offsetWidth;b.classList.add("show");
+}
+function confetti(n=50){
+  const colors=["#facc15","#ec4899","#22d3ee","#34d399","#a78bfa","#fff"];
+  if(particles.length>220)particles.splice(0,particles.length-220);
+  for(let i=0;i<n;i++){const ang=Math.random()*6.283,sp=260+Math.random()*640;
+    particles.push({x:W/2+(Math.random()-.5)*W*.7,y:H*.32,vx:Math.cos(ang)*sp,vy:Math.sin(ang)*sp-260,life:.55+Math.random()*.55,max:1.1,r:2.5+Math.random()*4.5,color:colors[i%colors.length]})}
+}
+function phaseDropBurst(phase){
+  // Phase-opening drop amounts: PHASE 1 = 100, 2 = 500, 3 = 1000,
+  // 4 onward = 5000, all following that phase's pattern. Up to 60 land
+  // immediately; the rest queue and keep raining in as space opens, so
+  // a 5000-drop phase really delivers 5000 without freezing the physics.
+  const pr=pressureAt((phase-1)*PHASE_SEC),want=pr.phaseDrop;
+  phaseDropQueue+=want;
+  const room=Math.max(0,Math.round(capacityIcons()*1.45)-icons.length),n=Math.min(60,want,room);
+  for(let i=0;i<n;i++){
+    const a=spawnIcon(undefined,-42-(i%10)*38-Math.random()*70,dropPatternX(pr));
+    a.vy=520+Math.random()*340;
+  }
+  phaseDropQueue-=n;
+  return want;
+}
+function dropUp(phase){
+  // Phase changes land every 15s; the deluge phase and each new cycle
+  // get the full blast, other pattern swaps stay punchy but brief.
+  const pr=pressureAt(elapsed),level=phase,big=pr.pattern==="deluge"||(phase-1)%DROP_PATTERNS.length===0;
+  const dropped=phaseDropBurst(phase);banner("PHASE "+phase+" "+pr.patternName+" +"+dropped+" DROP!!","system");flash=Math.max(flash,big?.32:0);shake=Math.max(shake,big?13:6+level*.6);surgeFlash=1;
+  confetti(big?70+level*6:22+level*4);
+  rings.push({x:W/2,y:H*.32,r:18,vr:760,life:.42,max:.42,color:"#ec4899",width:big?10:7});
+  if(big)rings.push({x:W/2,y:H*.32,r:8,vr:540,life:.5,max:.5,color:"#facc15",width:6});
+  duck(big);riser(Math.min(6,level));sparkle(Math.min(6,level));coinShower(big?9:4);
+  tone(74,.4,"sine",big?.5:.34,-30);noiseHit(big?.32:.2,.32);
+  vibrate(big?[0,90,40,150,50,240]:[0,55,30,95]);
+}
+function ensureAudio(){
+  if(audio){if(audio.state==="suspended")audio.resume().catch(()=>{});return}
+  try{
+    audio=new (window.AudioContext||window.webkitAudioContext)();
+    const comp=audio.createDynamicsCompressor();comp.threshold.value=-16;comp.ratio.value=12;
+    master=audio.createGain();master.gain.value=.82;master.connect(comp).connect(audio.destination);
+  }catch(e){}
+}
+function duck(strong){notify(strong?"DUCK_STRONG":"DUCK_SOFT",{game:"chain"})}
+function tone(freq,dur=.12,type="sine",vol=.18,slide=0,delay=0){
+  if(!seOn)return;ensureAudio();if(!audio)return;
+  const t=audio.currentTime+delay,o=audio.createOscillator(),g=audio.createGain();
+  o.type=type;o.frequency.setValueAtTime(freq,t);
+  if(slide)o.frequency.exponentialRampToValueAtTime(Math.max(30,freq+slide),t+dur);
+  g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+dur);
+  o.connect(g).connect(master);o.start(t);o.stop(t+dur+.02);
+}
+function noiseHit(vol=.25,dur=.22,delay=0){
+  if(!seOn)return;ensureAudio();if(!audio)return;
+  const t=audio.currentTime+delay,len=Math.max(1,audio.sampleRate*dur),buf=audio.createBuffer(1,len,audio.sampleRate),data=buf.getChannelData(0);
+  for(let i=0;i<len;i++)data[i]=(Math.random()*2-1)*(1-i/len);
+  const src=audio.createBufferSource(),f=audio.createBiquadFilter(),g=audio.createGain();
+  src.buffer=buf;f.type="lowpass";f.frequency.setValueAtTime(2600,t);f.frequency.exponentialRampToValueAtTime(120,t+dur);
+  g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+dur);
+  src.connect(f).connect(g).connect(master);src.start(t);
+}
+function sparkle(wave=1){wave=Math.min(wave,14);
+  const base=880*Math.pow(1.12,wave-1);
+  [1,1.25,1.5,2,2.5,3].forEach((m,i)=>tone(base*m,.11,"triangle",.11,240,i*.035));
+}
+function coinShower(count=5){
+  for(let i=0;i<count;i++){tone(1568,.07,"square",.055,620,i*.045);tone(2093,.1,"triangle",.07,420,i*.045+.035)}
+}
+function riser(wave=1){wave=Math.min(wave,14);tone(220*Math.pow(1.18,wave-1),.24,"sawtooth",.09,980)}
+function vibrate(pattern){try{navigator.vibrate?.(pattern)}catch(e){}const ms=Array.isArray(pattern)?Math.max(...pattern):pattern;notify("HAPTIC_IMPACT",{intensity:ms>=90?"heavy":ms>=35?"medium":"light"})}
+window.onBgmStarted=()=>{beatEpoch=performance.now();lastBeat=-1};
+
+function chooseType(){
+  spawnCount++;
+  let bombs=0,wilds=0;for(const a of icons){if(a.type==="bomb")bombs++;else if(a.type==="wild")wilds++}
+  if(elapsed>8&&spawnCount%21===0&&bombs<2)return "bomb";
+  const roll=Math.random();
+  if(roll<.26)return "phone";if(roll<.51)return "bolt";if(roll<.74)return "fire";if(roll<.97||wilds>=2)return "skull";return "wild"; // wild 3%, max 2 on board
+}
+function spawnIcon(type=chooseType(),y=-42,preferredX=null){
+  const r=iconRadius()*(type==="bomb"?.92:1);
+  // Pick an entry x with clearance so spawns don't stack into a tower
+  // above the screen and fake an overflow. Phase drops pass a preferred
+  // x (their pattern); clearance jitter stays near it so the pattern
+  // remains readable instead of dissolving into random scatter.
+  let x=preferredX===null?r+Math.random()*(W-r*2):Math.max(r,Math.min(W-r,preferredX));
+  for(let t=0;t<10;t++){
+    const cand=preferredX===null?r+Math.random()*(W-r*2):Math.max(r,Math.min(W-r,x+(Math.random()-.5)*r*2.2));
+    if(!icons.some(b=>Math.hypot(b.x-cand,b.y-y)<(b.r+r)*1.05)){x=cand;break}
+    if(t===9)x=cand;
+  }
+  const a=makeIcon(nextId++,type,x,y,r,(Math.random()-.5)*170,300+Math.random()*220);
+  a.va=a.vx/r+(Math.random()-.5)*2.4;icons.push(a);return a;
+}
+function reset(){
+  clearRun();if(rainTimer!==null){clearInterval(rainTimer);rainTimer=null}
+  icons=[];particles=[];rings=[];floats=[];scoreShards=[];selected=[];selectedBomb=null;pointer=null;
+  score=0;displayScore=0;elapsed=0;spawnTimer=0;spawnCount=0;initialQueue=Math.max(0,Math.round(capacityIcons()*.66)-100);danger=0;gaugeRatio=0;meterCache="";refillHold=0;sameRainCooldown=0;sameRainUntil=0;sameRainType=null;adRewardKind=null;
+  clearAdTimer();adPending=false;noMoveTime=0;moveCheckTimer=0;dropLevel=1;dropPatternSeq=0;phaseDropQueue=0;phaseDropTimer=0;nextSurgeAt=10;surgeFlash=0;pendingChain=null;
+  over=false;paused=false;reviveUsed=false;maxChain=0;currentWave=1;shake=0;flash=0;blastGrace=0;firstExplosion=false;feverUntil=0;zoomPulse=0;hitStop=0;comboTotal=0;comboTimer=0;
+  phaseDropBurst(1); // PHASE 1 opening drop: 100 icons, scatter pattern
+  $("hint").style.opacity=1;$("overOverlay").classList.remove("show");$("adOverlay").classList.remove("show");
+  $("reviveBtn").disabled=false;updateSameRainBtn();hud();notify("GAME_START",{game:"chain"});
+}
+function addScore(points,x,y,label){
+  score+=points;
+  if(score>best){best=score;storage.set("dopa-chain-best-v1",String(best))}
+  const fx=Math.max(80,Math.min(W-80,x)),fy=Math.max(H*.40,Math.min(H*.72,y));
+  if(floats.length>3)floats.splice(0,floats.length-3);
+  // Score numbers EXPLODE: the total pops in at >2x size with a tilt,
+  // and its digits burst outward as flying shards.
+  floats.push({x:fx,y:fy,text:label||("+"+fmt(points)),life:1.25,vy:-135,size:points>=100000?46:points>=10000?40:points>=3000?34:27,pop:1,rot:(Math.random()-.5)*.16});
+  const digits=("+"+fmt(points)).split("");
+  if(scoreShards.length>140)scoreShards.splice(0,scoreShards.length-140);
+  digits.forEach((ch,i)=>{
+    const ang=(i/Math.max(1,digits.length-1)-.5)*2.4-Math.PI/2,sp=260+Math.random()*520;
+    scoreShards.push({x:fx+(i-(digits.length-1)/2)*13,y:fy,vx:Math.cos(ang)*sp+(Math.random()-.5)*160,vy:Math.sin(ang)*sp-160,life:.75+Math.random()*.45,max:1.2,ch,size:20+Math.random()*17,rot:(Math.random()-.5)*1.6,va:(Math.random()-.5)*14,color:["#fde68a","#fff","#facc15","#f9a8d4"][i%4]});
+  });
+  hud();
+}
+function burst(a,wave){wave=Math.min(wave,14);
+  const type=TYPE_MAP[a.type],count=Math.min(36,14+wave*6);if(particles.length>380)particles.splice(0,particles.length-380);
+  for(let i=0;i<count;i++){
+    const ang=Math.random()*6.283,sp=380+Math.random()*(1080+wave*190);
+    particles.push({x:a.x,y:a.y,vx:Math.cos(ang)*sp,vy:Math.sin(ang)*sp-90,life:.45+Math.random()*.5,max:.95,r:2+Math.random()*6.5,color:Math.random()<.35?"#fff":type.color});
+  }
+  rings.push({x:a.x,y:a.y,r:a.r*.45,vr:620+wave*120,life:.34,max:.34,color:type.color,width:6+wave*1.5});rings.push({x:a.x,y:a.y,r:a.r*.2,vr:920+wave*140,life:.22,max:.22,color:"#fff",width:3});
+}
+function cleanupSelected(){
+  if(!selected.length&&!selectedBomb)return;
+  const alive=new Set(icons);
+  selected=selected.filter(a=>alive.has(a)&&!a.dead);
+  if(selectedBomb&&(!alive.has(selectedBomb)||selectedBomb.dead))selectedBomb=null;
+}
+function explodeWave(list,wave,isBomb=false){
+  if(over||paused)return;
+  // BOMBS ARE MANUAL ONLY: unless this wave is an explicit manual
+  // detonation (isBomb), bombs can never be removed by any explosion,
+  // chain wave or traced selection.
+  const live=list.filter(a=>icons.includes(a)&&!a.dead&&(isBomb||a.type!=="bomb"));
+  if(!live.length){currentWave=1;hud();return}
+  currentWave=wave;maxChain=Math.max(maxChain,wave);
+  const points=live.map(a=>({x:a.x,y:a.y,type:a.type}));
+  const fever=elapsed<feverUntil;const gained=Math.round(chainScore(live.length,wave,scoreValue(live),wave===1)*(fever?2:1));comboTotal+=live.length;comboTimer=1.1;if(wave>=4&&!fever){feverUntil=elapsed+6;banner("FEVER ×2!!","combo");confetti(110)}
+  const cx=points.reduce((s,p)=>s+p.x,0)/points.length,cy=points.reduce((s,p)=>s+p.y,0)/points.length;
+  for(const a of live){a.dead=true;burst(a,wave)}
+  icons=icons.filter(a=>!a.dead);cleanupSelected();
+  blastGrace=Math.max(blastGrace,isBomb?1.2:wave===1?.9:.5); // small clears must not reset the gauge
+  for(const a of icons){
+    let dx=a.x-cx,dy=a.y-cy;const d=Math.max(24,Math.hypot(dx,dy)),reach=isBomb?440:345;
+    if(d<reach){wakeIcon(a);const f=(1-d/reach)*(isBomb?1550:1220+wave*210)*(a.rain?.3:1);a.vx+=dx/d*f;a.vy+=dy/d*f-120*(a.rain?.3:1);a.va+=((dx/d)*a.vy-(dy/d)*a.vx)/a.r*.35+(Math.random()-.5)*3}
+  }
+  // Refill delay: clearing buys breathing room instead of the pile being
+  // topped straight back up. Bigger manual clears hold refill longer, so
+  // skill literally extends life; auto waves hold only briefly.
+  refillHold=Math.max(refillHold,wave===1?Math.min(.9,.32+live.length*.045):.16);
+  spawnTimer=Math.max(spawnTimer,refillHold);
+  addScore(gained,cx,cy,(fever?"FEVER ":"")+(wave>=2?wave+" CHAIN ×"+formatMultiplier(wave)+"  ":"")+"+"+fmt(gained));if(comboTotal>=15)floats.push({x:W/2,y:H*.62,text:comboTotal+" COMBO!!",life:1.2,vy:-90,size:40,pop:1,rot:(Math.random()-.5)*.12});
+  if(!firstExplosion){firstExplosion=true;$("hint").style.opacity=0}
+  if(wave>=2||live.length>=5)confetti(Math.min(150,45+wave*20+live.length*5));zoomPulse=Math.min(.055,.014+wave*.008+live.length*.0015);if(wave>=3||live.length>=10)hitStop=Math.max(hitStop,.045);
+  if(wave>=2)banner(wave+" CHAIN ×"+formatMultiplier(wave)+"!!","major");
+  else if(live.length>=6)banner(live.length+" CONNECT!!","major");
+  else if(isBomb)banner("BOMB!!","major");
+  flash=(wave>=3||live.length>=8||isBomb)?Math.min(.62,.30+wave*.08):Math.min(.22,.08+live.length*.02);shake=Math.min(34,8+wave*5.5+live.length*.9);
+  duck(wave>=2||isBomb||live.length>=7);
+  tone(46,.55,"sine",.72,-24);tone(92,.34,"triangle",.38,-48,.015);noiseHit(.38+Math.min(.28,wave*.06),.42);tone(180+wave*45,.2,"square",.13,520+wave*130,.02);
+  [523,659,784,1046,1318,1568,2093].forEach((f,i)=>tone(f*Math.pow(1.14,wave-1),.16,"triangle",.16,320,i*.032));
+  sparkle(wave+1);coinShower(Math.min(16,5+wave*3));if(wave>=2)riser(wave+1);
+  vibrate(wave>=4?[0,160,35,240,45,360,55,460]:wave>=2?[0,120,35,210,45,320]:[0,90,30,160]);
+  hud();
+  // Chain: staged stepwise ignition -- one cluster per wave with a
+  // small 140ms gap (da-da-da), without
+  // waiting for the pile to collapse/settle. Manual bombs use the wider
+  // 460px ignition radius, but bombs themselves never auto-explode.
+  pendingChain={wave:wave+1,fireAt:elapsed+CHAIN_WAVE_GAP,points,radius:isBomb?BOMB_CHAIN_RADIUS:live.some(a=>a.rain)?380:CHAIN_RADIUS};
+}
+function updatePendingChain(){
+  if(!pendingChain||over||paused||elapsed<pendingChain.fireAt)return;
+  const pc=pendingChain;pendingChain=null;
+  const next=ignitedIcons(icons,pc.points,pc.radius);
+  if(!next.length){currentWave=1;hud();return}
+  explodeWave(next,pc.wave,false);
+}
+function detonateBomb(bomb){
+  // Manual only. Other bombs in radius do NOT chain-detonate.
+  const blast=icons.filter(a=>a===bomb||(a.type!=="bomb"&&Math.hypot(a.x-bomb.x,a.y-bomb.y)<=150));
+  explodeWave(blast,1,true);
+}
+function detonateBombs(bombs){
+  const live=bombs.filter(b=>icons.includes(b)&&!b.dead);if(!live.length)return;
+  const set=new Set(live);
+  for(const a of icons)if(a.type!=="bomb"&&live.some(b=>Math.hypot(a.x-b.x,a.y-b.y)<=150))set.add(a);
+  explodeWave([...set],1,true);
+}
+function gameOver(){
+  if(over)return;over=true;selected=[];selectedBomb=null;currentWave=1;pendingChain=null;
+  const isBest=score>=best&&score>0;
+  $("finalScore").textContent=fmt(score);
+  $("finalInfo").textContent=(isBest?"🎉 NEW RECORD!!  ":"")+"最大 "+Math.max(1,maxChain)+" CHAIN / BEST "+fmt(best);
+  $("reviveBtn").disabled=reviveUsed;
+  $("overOverlay").classList.add("show");banner("OVERFLOW!","major");
+  tone(160,.5,"sawtooth",.2,-110);noiseHit(.3,.4);vibrate([0,190,60,280,70,380]);hud();
+  updateSameRainBtn();saveRun();notify("GAME_OVER",{game:"chain",score,best,maxChain});
+}
+function revive(){
+  if(reviveUsed)return;
+  clearAdTimer();adPending=false;adRewardKind=null;
+  reviveUsed=true;over=false;paused=false;danger=0;noMoveTime=0;
+  const cut=H*.48;
+  const removed=icons.filter(a=>a.y<cut&&a.type!=="bomb");
+  for(const a of removed)burst(a,2);
+  // Bombs never auto-explode, not even on revive: keep them, drop them down.
+  for(const a of icons)if(a.type==="bomb"&&a.y<cut){a.y=cut+a.r;a.vy=Math.max(a.vy,260)}
+  icons=icons.filter(a=>a.y>=cut||a.type==="bomb");cleanupSelected();blastGrace=Math.max(blastGrace,2.4);
+  for(const a of icons){wakeIcon(a);a.vy=Math.max(a.vy,180);a.y=Math.min(H-a.r,a.y+34)}
+  $("overOverlay").classList.remove("show");$("adOverlay").classList.remove("show");
+  banner("REVIVE!!","system");flash=.25;shake=14;duck(true);tone(523,.16,"triangle",.2,520);tone(1046,.28,"triangle",.2,420,.12);
+  spawnTimer=Math.max(spawnTimer,1.1);hud();saveRun();notify("REWARD_EARNED",{game:"chain"});
+}
+function startRewardAd(kind){
+  if(paused||adPending)return;
+  adPending=true;adRewardKind=kind;paused=true;
+  $("overOverlay").classList.remove("show");$("adOverlay").classList.add("show");
+  $("adRewardText").textContent=kind==="same_rain"?"終わったら10秒、同じアイコンだけ降る！なぞりまくれ！":"終わったら上のアイコンを吹き飛ばして復活！";
+  notify("REQUEST_REWARD_AD",{game:"chain",reward:kind});
+  clearAdTimer();
+  if(window.GameBridge?.postMessage){
+    // Real AdMob rewarded ad: native calls onAdRewardEarned / onAdRewardFailed.
+    $("adCount").textContent="…";
+  }else{
+    // Browser playtest only: 3s placeholder.
+    let n=3;$("adCount").textContent=n;
+    adTimer=setInterval(()=>{n--;$("adCount").textContent=Math.max(0,n);if(n<=0){clearAdTimer();if(adPending)grantReward()}},1000);
+  }
+}
+function grantReward(){
+  if(!adPending)return;
+  const kind=adRewardKind;clearAdTimer();adPending=false;adRewardKind=null;
+  $("adOverlay").classList.remove("show");
+  if(kind==="same_rain"){paused=false;sameRain()}
+  else revive();
+  notify("REWARD_EARNED",{game:"chain",reward:kind});
+}
+function startAdRevive(){if(reviveUsed||!over)return;startRewardAd("revive")}
+function updateSameRainBtn(){
+  const b=$("sameRainBtn");if(!b)return;
+  b.disabled=sameRainCooldown>0||over;
+  b.textContent=sameRainCooldown>0?`🌧 同じアイコン雨 ${Math.ceil(sameRainCooldown)}s`:"🎬🌧 同じアイコン雨 10秒";
+}
+// Rewarded-ad SAME RAIN (replaces BOMB RUSH, which was too weak as an
+// ad reward): for 10 seconds ONLY one icon type rains down -- the type
+// already most common in the pile, so it connects with what is there --
+// with FEVER x2 running the whole time. Trace huge same-type groups
+// back to back. Regular/surge drops pause and overflow cannot trigger
+// during the rain (+2s after), so the reward can never bury you; the
+// rain itself also pauses while the board is physically full and
+// resumes as you clear space.
+const RAIN_LABELS={phone:"SNS",bolt:"音楽",fire:"動画",skull:"ゲーム"};
+function sameRain(){
+  if(over)return;
+  sameRainCooldown=30;updateSameRainBtn();
+  const counts={};
+  for(const a of icons)if(RAIN_LABELS[a.type])counts[a.type]=(counts[a.type]||0)+1;
+  sameRainType=Object.keys(RAIN_LABELS).sort((x,y)=>(counts[y]||0)-(counts[x]||0))[0];
+  sameRainUntil=elapsed+10;
+  feverUntil=Math.max(feverUntil,elapsed+12);
+  banner((RAIN_LABELS[sameRainType]||"")+"だけ降る!! FEVER×2","system");
+  flash=Math.max(flash,.28);shake=Math.max(shake,14);surgeFlash=1;
+  confetti(120);duck(true);riser(6);noiseHit(.3,.32);vibrate([0,120,50,200,60,300]);
+  for(let i=0;i<12;i++)dropRainIcon(); // opening burst
+  startRainDrops();saveRun();
+}
+let rainTimer=null;
+function dropRainIcon(){
+  const a=spawnIcon(sameRainType,-46-Math.random()*90);
+  a.rain=true; // tagged forever: rain icons chain by proximity (see ignitedIcons)
+  a.vy=520+Math.random()*260;a.vx=(Math.random()-.5)*120;a.va=a.vx/a.r;
+}
+function startRainDrops(){
+  if(rainTimer!==null)clearInterval(rainTimer);
+  let n=0;
+  rainTimer=setInterval(()=>{
+    if(over||paused||elapsed>=sameRainUntil){
+      clearInterval(rainTimer);rainTimer=null;
+      if(!over&&!paused){banner("なぞりまくれ!!","system");sameRainType=null;saveRun()}
+      return;
+    }
+    // ~10 icons/sec for 10s, but never bury the board: skip ticks
+    // while full, resume the moment the player clears space.
+    if(icons.length<capacityIcons()*1.25)dropRainIcon();
+    if(++n%10===0){tone(520+n*6,.1,"triangle",.1,300);vibrate(40)}
+  },100);
+}
+window.onAdRewardEarned=()=>{if(adPending)grantReward()};
+window.onAdRewardFailed=()=>{if(!adPending)return;const kind=adRewardKind;clearAdTimer();adPending=false;adRewardKind=null;paused=false;$("adOverlay").classList.remove("show");if(kind==="revive")$("overOverlay").classList.add("show")};
+
+
+// ---- Run persistence: closing the screen / app resumes the same run ----
+// Autosaved every 0.5s, on visibilitychange/pagehide/beforeunload, on the
+// close button, and via window.__saveGameState (native onPause/onStop).
+const RUN_KEY="dopa-chain-run-v1";let saveTimer=0;
+function saveRun(){
+  if(!icons.length&&score===0&&elapsed<1)return;
+  try{storage.set(RUN_KEY,JSON.stringify({v:1,savedAt:Date.now(),W,H,nextId,score,elapsed,spawnCount,initialQueue,danger,dropLevel,dropPatternSeq,phaseDropQueue,nextSurgeAt,refillHold,sameRainCooldown,sameRainRemain:Math.max(0,sameRainUntil-elapsed),sameRainType,feverRemain:Math.max(0,feverUntil-elapsed),reviveUsed,maxChain,comboTotal,over,
+    pendingChain:pendingChain?{wave:pendingChain.wave,fireIn:Math.max(0,pendingChain.fireAt-elapsed),points:pendingChain.points,radius:pendingChain.radius}:null,
+    icons:icons.filter(a=>!a.dead).map(a=>({id:a.id,type:a.type,x:a.x,y:a.y,r:a.r,vx:a.vx,vy:a.vy,angle:a.angle,va:a.va,age:a.age,sleep:a.sleep,rain:!!a.rain}))}))}catch(e){}
+}
+window.__saveGameState=saveRun;
+function clearRun(){try{localStorage.removeItem(RUN_KEY)}catch(e){}}
+function restoreRun(){
+  let s=null;try{s=JSON.parse(storage.get(RUN_KEY)||"null")}catch(e){}
+  if(!s||s.v!==1||!Array.isArray(s.icons)||!s.icons.length)return false;
+  const sx=s.W?W/s.W:1,sy=s.H?H/s.H:1,r0=iconRadius();
+  icons=s.icons.filter(a=>TYPE_MAP[a.type]).map(a=>{const ic=makeIcon(a.id,a.type,a.x*sx,a.y*sy,r0*(a.type==="bomb"?.92:1),a.vx||0,a.vy||0);ic.angle=a.angle||0;ic.va=a.va||0;ic.age=a.age||0;ic.sleep=!!a.sleep;ic.rain=!!a.rain;return ic});
+  if(!icons.length)return false;
+  particles=[];rings=[];floats=[];scoreShards=[];selected=[];selectedBomb=null;pointer=null;
+  nextId=s.nextId||icons.length+1;score=s.score||0;displayScore=score;elapsed=s.elapsed||0;spawnCount=s.spawnCount||0;
+  initialQueue=s.initialQueue||0;danger=s.danger||0;gaugeRatio=0;meterCache="";refillHold=s.refillHold||0;
+  sameRainCooldown=s.sameRainCooldown||0;sameRainType=s.sameRainType||null;sameRainUntil=elapsed+(s.sameRainRemain||0);
+  feverUntil=elapsed+(s.feverRemain||0);reviveUsed=!!s.reviveUsed;maxChain=s.maxChain||0;comboTotal=s.comboTotal||0;comboTimer=comboTotal?1.1:0;
+  dropLevel=s.dropLevel||1;dropPatternSeq=s.dropPatternSeq||0;phaseDropQueue=s.phaseDropQueue||0;phaseDropTimer=0;nextSurgeAt=s.nextSurgeAt||elapsed+10;
+  over=!!s.over;paused=false;adPending=false;adRewardKind=null;currentWave=1;shake=0;flash=0;blastGrace=2;firstExplosion=score>0;
+  pendingChain=s.pendingChain?{wave:s.pendingChain.wave,fireAt:elapsed+(s.pendingChain.fireIn||0),points:s.pendingChain.points||[],radius:s.pendingChain.radius||CHAIN_RADIUS}:null;
+  $("hint").style.opacity=firstExplosion?0:1;$("adOverlay").classList.remove("show");
+  if(over){$("finalScore").textContent=fmt(score);$("finalInfo").textContent="最大 "+Math.max(1,maxChain)+" CHAIN / BEST "+fmt(best);$("reviveBtn").disabled=reviveUsed;$("overOverlay").classList.add("show")}
+  else $("overOverlay").classList.remove("show");
+  updateSameRainBtn();hud();notify("GAME_START",{game:"chain"});
+  if(!over&&sameRainType&&sameRainUntil>elapsed)startRainDrops();
+  return true;
+}
+function pointerPos(e){
+  const r=canvas.getBoundingClientRect();
+  return {x:(e.clientX-r.left)*W/r.width,y:(e.clientY-r.top)*H/r.height};
+}
+function nearestIcon(p,maxDist=58){
+  let bestIcon=null,bestD=maxDist;
+  for(const a of icons){const d=Math.hypot(a.x-p.x,a.y-p.y);if(d<bestD){bestD=d;bestIcon=a}}
+  return bestIcon;
+}
+function segmentDistance(p,a,b){
+  const vx=b.x-a.x,vy=b.y-a.y,len2=vx*vx+vy*vy||1;
+  const t=Math.max(0,Math.min(1,((p.x-a.x)*vx+(p.y-a.y)*vy)/len2));
+  return Math.hypot(p.x-(a.x+vx*t),p.y-(a.y+vy*t));
+}
+canvas.addEventListener("pointerdown",e=>{
+  ensureAudio();if(over||paused||pointer!==null)return;
+  const p=pointerPos(e);
+  // Deliberate core tap on a bomb (within .42r of its centre) arms it even
+  // if another icon overlaps it; anything else can never grab a bomb.
+  let a=icons.find(b=>b.type==="bomb"&&Math.hypot(b.x-p.x,b.y-p.y)<=b.r*.42)||nearestIcon(p,62);if(!a)return;
+  // A bomb is only grabbed when the tap lands directly on the bomb itself.
+  // Tapping near a bomb while aiming at another icon must not arm it.
+  if(a.type==="bomb"){
+    // Only arm a bomb when the finger is directly on it AND no other icon
+    // is under the finger. In a moving pile, aiming at a normal icon that
+    // overlaps a bomb must never detonate the bomb by accident.
+    let alt=null,altD=62;
+    for(const b of icons){if(b.type==="bomb")continue;const d=Math.hypot(b.x-p.x,b.y-p.y);if(d<altD){altD=d;alt=b}}
+    const bombD=Math.hypot(a.x-p.x,a.y-p.y);if(bombD>a.r*1.05||(bombD>a.r*.42&&alt&&altD<alt.r*1.15)){if(!alt)return;a=alt}
+  }
+  pointer=e.pointerId;canvas.setPointerCapture?.(e.pointerId);downAt=performance.now();downPos=p;pointerPath=[p];
+  selectedBomb=a.type==="bomb"?a:null;selected=[a];tone(a.type==="bomb"?180:440,.07,"triangle",.14,160)
+  hud();e.preventDefault();
+});
+canvas.addEventListener("pointermove",e=>{
+  if(pointer!==e.pointerId||over||paused)return;
+  e.preventDefault();
+  if(!selected.length)return;
+  const events=e.getCoalescedEvents?.()||[];
+  const points=(events.length?events:[e]).map(pointerPos);
+  let added=0;
+  for(const p of points){
+    const prev=pointerPath[pointerPath.length-1]||p;
+    pointerPath.push(p);if(pointerPath.length>72)pointerPath.splice(0,pointerPath.length-72);
+    if(selected.length>=2&&Math.hypot(p.x-selected[selected.length-2].x,p.y-selected[selected.length-2].y)<selected[0].r*.9){
+      selected.pop();tone(330,.04,"triangle",.06,-60);continue;
+    }
+    // Fast swipes can connect several icons in one frame; take nearest eligible each pass.
+    for(let pass=0;pass<4;pass++){
+      const type=selected.find(a=>a.type!=="wild")?.type,last=selected[selected.length-1];
+      let bestIcon=null,bestD=Infinity;
+      for(const a of icons){
+        if(a.dead||selected.includes(a))continue;
+        if(a.type==="bomb"&&!selectedBomb)continue; // wild/other traces never pull in a bomb
+        if(selectedBomb&&a.type!=="bomb")continue; // bomb trace connects bombs only
+        if(type&&a.type!=="wild"&&a.type!==type)continue;
+        if(Math.hypot(a.x-last.x,a.y-last.y)>=a.r*2.85)continue;
+        const d=Math.min(Math.hypot(a.x-p.x,a.y-p.y),segmentDistance(a,prev,p));
+        if(d<a.r*1.38&&d<bestD){bestD=d;bestIcon=a}
+      }
+      if(!bestIcon)break;
+      selected.push(bestIcon);added++;
+      tone(440*Math.pow(1.11,selected.length-1),.07,"triangle",.16,280);if(selected.length%5===0){sparkle(2);vibrate(55)}
+    }
+  }
+  if(added){vibrate(42);hud()}
+});
+function endPointer(e,cancelled=false){
+  if(pointer!==e.pointerId)return;
+  const p=pointerPos(e),moved=downPos?Math.hypot(p.x-downPos.x,p.y-downPos.y):0;
+  pointer=null;
+  if(!cancelled&&!over&&!paused){
+    if(selectedBomb&&selected.length===1&&moved<40&&performance.now()-downAt<800)detonateBomb(selectedBomb);
+    else if(selectedBomb&&selected.filter(a=>a.type==="bomb").length>=2)detonateBombs(selected.filter(a=>a.type==="bomb"));
+    else if(selected.length>=2)explodeWave([...selected],1,false);
+    else if(selected.length===1)tone(220,.08,"triangle",.07,-50);
+  }
+  selected=[];selectedBomb=null;pointerPath=[];downPos=null;hud();
+}
+canvas.addEventListener("pointerup",e=>endPointer(e,false));
+canvas.addEventListener("pointercancel",e=>endPointer(e,true));
+$("retryBtn").onclick=()=>{ensureAudio();reset()};
+$("reviveBtn").onclick=()=>{ensureAudio();startAdRevive()};
+$("sameRainBtn").onclick=()=>{ensureAudio();if(!over&&sameRainCooldown<=0)startRewardAd("same_rain")};
+$("seBtn").onclick=()=>{seOn=!seOn;storage.set("dopa-chain-se",seOn?"on":"off");hud();if(seOn)tone(660,.1,"triangle",.16,220)};
+$("close").onclick=()=>{saveRun();notify("CLOSE_GAME",{game:"chain",score,best,maxChain})};
+document.addEventListener("visibilitychange",()=>{
+  if(document.hidden)saveRun(); // screen closed / backgrounded: persist the run
+  if(!audio)return;
+  if(document.hidden)audio.suspend().catch(()=>{});
+  else if(seOn)audio.resume().catch(()=>{});
+});
+window.addEventListener("pagehide",saveRun);
+window.addEventListener("beforeunload",saveRun);
+
+function drawGlyph(a,c=ctx){
+  const r=a.r;c.save();c.translate(a.x,a.y);c.rotate(a.angle*.35);
+  c.fillStyle="#fff";c.strokeStyle="#fff";c.lineWidth=Math.max(2,r*.09);c.lineCap="round";c.lineJoin="round";
+  if(a.type==="phone"){
+    c.strokeRect(-r*.34,-r*.55,r*.68,r*1.1);c.fillRect(-r*.22,-r*.4,r*.44,r*.62);
+    c.beginPath();c.arc(0,r*.38,r*.07,0,6.283);c.fill();
+  }else if(a.type==="bolt"){
+    c.beginPath();c.moveTo(r*.16,-r*.68);c.lineTo(-r*.38,r*.08);c.lineTo(-r*.02,r*.08);c.lineTo(-r*.18,r*.68);c.lineTo(r*.42,-r*.14);c.lineTo(r*.04,-r*.14);c.closePath();c.fill();
+  }else if(a.type==="fire"){
+    c.beginPath();c.moveTo(0,-r*.68);c.bezierCurveTo(r*.12,-r*.28,r*.55,-r*.18,r*.48,r*.22);
+    c.bezierCurveTo(r*.42,r*.58,r*.18,r*.72,0,r*.72);c.bezierCurveTo(-r*.3,r*.72,-r*.52,r*.48,-r*.46,r*.12);
+    c.bezierCurveTo(-r*.42,-r*.16,-r*.18,-r*.3,0,-r*.68);c.fill();
+    c.fillStyle="#fde68a";c.beginPath();c.ellipse(0,r*.34,r*.2,r*.3,0,0,6.283);c.fill();
+  }else if(a.type==="skull"){
+    c.beginPath();c.arc(0,-r*.12,r*.48,Math.PI,0);c.lineTo(r*.34,r*.42);c.lineTo(-r*.34,r*.42);c.closePath();c.fill();
+    c.fillStyle="#2e1065";c.beginPath();c.arc(-r*.2,-r*.08,r*.13,0,6.283);c.arc(r*.2,-r*.08,r*.13,0,6.283);c.fill();
+    c.fillRect(-r*.2,r*.28,r*.08,r*.24);c.fillRect(-r*.04,r*.28,r*.08,r*.24);c.fillRect(r*.12,r*.28,r*.08,r*.24);
+  }else if(a.type==="wild"){
+    c.beginPath();
+    for(let i=0;i<10;i++){const ang=-Math.PI/2+i*Math.PI/5,rr=i%2?r*.34:r*.68,x=Math.cos(ang)*rr,y=Math.sin(ang)*rr;i?c.lineTo(x,y):c.moveTo(x,y)}
+    c.closePath();c.fill();
+    c.fillStyle="#064e3b";c.font=`1000 ${r*.52}px system-ui`;c.textAlign="center";c.textBaseline="middle";c.fillText("W",0,r*.03);
+  }else if(a.type==="bomb"){
+    c.strokeStyle="#facc15";c.beginPath();c.moveTo(r*.18,-r*.52);c.quadraticCurveTo(r*.55,-r*.82,r*.72,-r*.58);c.stroke();
+    c.fillStyle="#facc15";for(let i=0;i<6;i++){const ang=i*1.047;c.beginPath();c.moveTo(r*.72,-r*.58);c.lineTo(r*.72+Math.cos(ang)*r*.24,-r*.58+Math.sin(ang)*r*.24);c.lineWidth=3;c.stroke()}
+    c.fillStyle="#ef4444";c.beginPath();c.arc(0,r*.08,r*.34,0,6.283);c.fill();
+    c.fillStyle="#fff";c.font=`1000 ${r*.72}px system-ui`;c.textAlign="center";c.textBaseline="middle";c.fillText("!",0,r*.1);
+  }
+  c.restore();
+}
+function buildSprites(){
+  sprites={};const r=iconRadius(),pad=14,size=Math.ceil((r*2+pad*2)*2);
+  for(const type of TYPES)for(const sel of [0,1]){
+    const cv=document.createElement("canvas");cv.width=cv.height=size;const c=cv.getContext("2d");
+    c.scale(2,2);c.translate(r+pad,r+pad);
+    if(sel){c.shadowColor="#fff";c.shadowBlur=16}
+    const grad=c.createRadialGradient(-r*.35,-r*.4,r*.1,0,0,r);
+    grad.addColorStop(0,"#ffffff");grad.addColorStop(.12,type.color);grad.addColorStop(.72,type.color);grad.addColorStop(1,type.dark);
+    c.fillStyle=grad;c.beginPath();c.arc(0,0,r,0,6.283);c.fill();c.shadowBlur=0;
+    c.lineWidth=sel?5:4;c.strokeStyle=sel?"#fff":type.color;c.stroke();
+    c.fillStyle="rgba(255,255,255,.28)";c.beginPath();c.ellipse(-r*.34,-r*.42,r*.28,r*.14,-.6,0,6.283);c.fill();
+    drawGlyph({type:type.id,x:0,y:0,r,angle:0},c);
+    sprites[type.id+(sel?"_sel":"")]={cv,half:r+pad};
+  }
+}
+function buildBackground(){
+  bgCanvas=document.createElement("canvas");bgCanvas.width=Math.round(W*DPR);bgCanvas.height=Math.round(H*DPR);
+  const c=bgCanvas.getContext("2d");c.scale(DPR,DPR);
+  c.strokeStyle="rgba(139,92,246,.16)";c.lineWidth=1;c.beginPath();
+  for(let x=36;x<W;x+=36){c.moveTo(x,0);c.lineTo(x,H)}
+  for(let y=36;y<H;y+=36){c.moveTo(0,y);c.lineTo(W,y)}
+  c.stroke();
+  const glow=c.createRadialGradient(W/2,H*.42,10,W/2,H*.42,W*.75);
+  glow.addColorStop(0,"rgba(236,72,153,.13)");glow.addColorStop(1,"rgba(0,0,0,0)");
+  c.fillStyle=glow;c.fillRect(0,0,W,H);
+}
+
+function draw(now){
+  const beatMs=60000/180,phase=((now-beatEpoch)%beatMs)/beatMs,pulse=Math.pow(1-phase,2);
+  const beatStyle=(1+pulse*.025).toFixed(2);
+  if(beatStyle!==lastBeatStyle){lastBeatStyle=beatStyle;document.documentElement.style.setProperty("--beat",beatStyle)}
+  ctx.clearRect(0,0,W,H);
+  ctx.save();
+  if(zoomPulse>.001){ctx.translate(W/2,H/2);ctx.scale(1+zoomPulse,1+zoomPulse);ctx.translate(-W/2,-H/2)}
+  if(shake>.2)ctx.translate((Math.random()-.5)*shake,(Math.random()-.5)*shake);
+  if(bgCanvas)ctx.drawImage(bgCanvas,0,0,W,H);
+  // Deadline: colour tracks pile height (gaugeRatio), not just the final
+  // countdown, so the line itself warns as the pile approaches it.
+  const dangerRatio=Math.min(1,danger/OVERFLOW_SEC),overLine=gaugeTopY()<deadlineY();
+  ctx.save();ctx.setLineDash([12,8]);ctx.lineWidth=3+Math.max(dangerRatio,gaugeRatio)*3;
+  ctx.strokeStyle=overLine||gaugeRatio>=.92?`rgba(239,68,68,${.7+pulse*.3})`:gaugeRatio>=.78?`rgba(249,115,22,${.65+pulse*.35})`:`rgba(250,204,21,${.55+pulse*.35})`;
+  ctx.shadowBlur=0;
+  const dy=deadlineY();ctx.beginPath();ctx.moveTo(8,dy);ctx.lineTo(W-8,dy);ctx.stroke();ctx.restore();
+  ctx.fillStyle=overLine||gaugeRatio>=.92?"#fca5a5":gaugeRatio>=.78?"#fdba74":"#fde68a";ctx.font="900 11px system-ui";ctx.textAlign="left";
+  ctx.fillText(danger>0?`⚠ OVERFLOWまで ${Math.max(0,OVERFLOW_SEC-danger).toFixed(1)}秒`:overLine?"⚠ ライン超過!":gaugeRatio>=.78?`⚠ DEAD LINE 接近 ${Math.round(gaugeRatio*100)}%`:"DEAD LINE",12,deadlineY()-9);
+  // Chain line under icons
+  if(selected.length){
+    ctx.save();ctx.lineCap="round";ctx.lineJoin="round";
+    ctx.strokeStyle="#fff";ctx.lineWidth=15;ctx.shadowColor="#ec4899";ctx.shadowBlur=18;
+    ctx.beginPath();selected.forEach((a,i)=>i?ctx.lineTo(a.x,a.y):ctx.moveTo(a.x,a.y));
+    if(pointerPath.length)ctx.lineTo(pointerPath[pointerPath.length-1].x,pointerPath[pointerPath.length-1].y);
+    ctx.stroke();ctx.strokeStyle=TYPE_MAP[selected.find(a=>a.type!=="wild")?.type||"wild"].color;ctx.lineWidth=7;ctx.stroke();ctx.restore();
+  }
+  const selSet=new Set(selected);
+  for(const a of icons){
+    const isSel=selSet.has(a)||selectedBomb===a;
+    const sp=sprites[a.type+(isSel?"_sel":"")];if(!sp)continue;
+    const scale=(isSel?1.14:1)*(a.r/iconRadius());
+    const half=sp.half*scale;
+    ctx.save();ctx.translate(a.x,a.y);ctx.rotate(a.angle);
+    ctx.drawImage(sp.cv,-half,-half,half*2,half*2);ctx.restore();
+    if(a.rain){ctx.save();ctx.strokeStyle="#facc15";ctx.lineWidth=3;ctx.shadowColor="#f59e0b";ctx.shadowBlur=10;ctx.beginPath();ctx.arc(a.x,a.y,a.r+3+Math.sin(now/90+a.pulse)*1.5,0,6.283);ctx.stroke();ctx.restore()}
+  }
+  // Edge glow intensifies with drop level / surge.
+  {
+    const pr=pressureAt(elapsed),glow=Math.min(.75,(pr.level-1)*.02+surgeFlash*.35+(elapsed<feverUntil?.42+Math.sin(now/70)*.18:0));
+    if(glow>.02){ctx.save();ctx.strokeStyle=`rgba(236,72,153,${glow})`;ctx.lineWidth=6+surgeFlash*8;ctx.strokeRect(3,3,W-6,H-6);ctx.restore()}
+  }
+  if(selected.length>=2){
+    const last=selected[selected.length-1],label=selected.length+" CONNECT  +"+fmt(chainScore(selected.length,1,scoreValue(selected),true));
+    ctx.save();ctx.font="1000 20px system-ui";const w=ctx.measureText(label).width+24;
+    ctx.fillStyle="#facc15";
+    ctx.beginPath();ctx.roundRect(Math.max(8,Math.min(W-w-8,last.x-w/2)),Math.max(8,last.y-last.r-46),w,34,17);ctx.fill();
+    ctx.shadowBlur=0;ctx.fillStyle="#451a03";ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillText(label,Math.max(8,Math.min(W-w-8,last.x-w/2))+w/2,Math.max(8,last.y-last.r-46)+18);ctx.restore();
+  }
+  for(const r of rings){ctx.globalAlpha=Math.max(0,r.life/r.max);ctx.strokeStyle=r.color;ctx.lineWidth=r.width;ctx.beginPath();ctx.arc(r.x,r.y,r.r,0,6.283);ctx.stroke()}
+  for(const p of particles){ctx.globalAlpha=Math.max(0,p.life/p.max);ctx.fillStyle=p.color;ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,6.283);ctx.fill()}
+  ctx.globalAlpha=1;
+  for(const sh of scoreShards){ctx.save();ctx.globalAlpha=Math.max(0,Math.min(1,sh.life/sh.max*1.6));ctx.translate(sh.x,sh.y);ctx.rotate(sh.rot);ctx.font=`1000 ${sh.size}px system-ui`;ctx.textAlign="center";ctx.textBaseline="middle";ctx.lineWidth=4;ctx.strokeStyle="#2e1065";ctx.strokeText(sh.ch,0,0);ctx.fillStyle=sh.color;ctx.fillText(sh.ch,0,0);ctx.restore()}
+  for(const f of floats){const pop=1+(f.pop||0)*1.35;ctx.save();ctx.globalAlpha=Math.min(1,f.life*1.4);ctx.translate(f.x,f.y);ctx.rotate((f.rot||0)*(f.pop||0));ctx.scale(pop,pop);ctx.font=`1000 ${f.size}px system-ui`;ctx.textAlign="center";ctx.textBaseline="middle";ctx.lineWidth=5;ctx.strokeStyle="#2e1065";ctx.strokeText(f.text,0,0);ctx.fillStyle="#fde68a";ctx.fillText(f.text,0,0);ctx.restore()}
+  ctx.restore();
+  if(flash>0){ctx.fillStyle=`rgba(255,255,255,${flash})`;ctx.fillRect(0,0,W,H)}
+}
+let meterCache="";
+function updateMeters(dt){
+  // The gauge IS the pile height: 0% empty, 100% = pile top on the DEAD
+  // LINE. It used to show only the 1.6s overflow countdown, so it sat at
+  // 0% for almost the whole run and meant nothing. Smoothed (fast attack,
+  // slower release) so single bouncing icons don't make it flicker, but a
+  // clear still visibly drops it within a fraction of a second.
+  const raw=pileHeightRatio(),rate=raw>=1?16:raw>gaugeRatio?7:3.2;
+  gaugeRatio+=(raw-gaugeRatio)*Math.min(1,dt*rate);
+  if(Math.abs(raw-gaugeRatio)<.002)gaugeRatio=raw;
+  const pct=Math.round(gaugeRatio*100),overLine=gaugeTopY()<deadlineY(),pr=pressureAt(elapsed);
+  const prog=(elapsed%PHASE_SEC)/PHASE_SEC;
+  const key=[pct,overLine?1:0,danger>0?Math.ceil((OVERFLOW_SEC-danger)*10):0,pr.level,Math.round(prog*20)].join("|");
+  if(key===meterCache)return;meterCache=key;
+  $("overflowFill").style.width=pct+"%";
+  $("overflowMeter").classList.toggle("danger",overLine||gaugeRatio>=.92);
+  $("overflowLabel").textContent=danger>0?`⚠ OVERFLOWまで ${Math.max(0,OVERFLOW_SEC-danger).toFixed(1)}秒`:overLine?`⚠ ライン超過! 山 ${pct}%`:gaugeRatio>=.85?`⚠ 山の高さ ${pct}% ライン接近!`:`山の高さ ${pct}%（100%でOVERFLOW）`;
+  $("dropFill").style.width=(prog*100)+"%";
+  $("dropLabel").textContent=`⬇ PHASE ${pr.phase} ${pr.patternName} +${pr.phaseDrop} DROP${phaseDropQueue>0?" 残り"+phaseDropQueue:""}（次まで${Math.ceil(PHASE_SEC-(elapsed%PHASE_SEC))}秒）`;
+}
+let lastTime=performance.now();
+function frame(now){
+  const dt=Math.min(.05,(now-lastTime)/1000);lastTime=now;
+  if(!paused&&!over){
+    elapsed+=dt;comboTimer-=dt;if(comboTimer<=0)comboTotal=0;zoomPulse*=Math.pow(.001,dt);spawnTimer-=dt;surgeFlash=Math.max(0,surgeFlash-dt*1.6);
+    refillHold=Math.max(0,refillHold-dt);
+    if(sameRainCooldown>0){sameRainCooldown=Math.max(0,sameRainCooldown-dt);updateSameRainBtn()}
+    const raining=elapsed<sameRainUntil;
+    if(raining){blastGrace=Math.max(blastGrace,2);nextSurgeAt=Math.max(nextSurgeAt,elapsed+6)} // ad reward must not overflow you
+    const capacity=capacityIcons(),pr=pressureAt(elapsed);
+    if(pr.level>dropLevel){dropLevel=pr.level;dropUp(dropLevel)}
+    // Queued phase drops (the 100 / 500 phases) rain in fast whenever
+    // there is room, in the current phase pattern.
+    phaseDropTimer-=dt;
+    if(!raining&&phaseDropQueue>0&&phaseDropTimer<=0){
+      const room=Math.max(0,Math.round(capacity*1.45)-icons.length),n=Math.min(phaseDropQueue>=1000?18:phaseDropQueue>=100?10:6,phaseDropQueue,room);
+      for(let i=0;i<n;i++){const a=spawnIcon(undefined,-42-Math.random()*120,dropPatternX(pr));a.vy=560+Math.random()*320}
+      phaseDropQueue-=n;phaseDropTimer=.05;
+    }
+    // Surge every 12s: a visible burst of extra icons raining in.
+    if(!raining&&elapsed>=nextSurgeAt){
+      nextSurgeAt+=10;
+      const burstN=Math.max(0,Math.min(48,10+pr.phase*2,Math.round(capacity*1.24)-icons.length));
+      for(let i=0;i<burstN;i++){const a=spawnIcon(undefined,-42-Math.random()*160,dropPatternX(pr));a.vy=430+Math.random()*260}
+      banner("SURGE!! +"+burstN,"system");flash=Math.max(flash,pr.level>=10?.18:0);shake=Math.max(shake,9);surgeFlash=1;
+      confetti(36);duck(true);riser(4);noiseHit(.28,.3);vibrate([0,80,40,160]);
+    }
+    const target=Math.round(capacity*pr.targetRatio);
+    // Fixed counts cannot fill every phone aspect ratio. Keep topping up
+    // until the settled pile itself reaches the upper fill line.
+    const fillLineY=deadlineY()+(1-pr.targetRatio)*(H-deadlineY());
+    const needsFill=elapsed>1.4&&pileTopY()>fillLineY&&icons.length<target*.97;
+    let spawned=0;
+    while(spawnTimer<=0&&spawned<16){
+      if(initialQueue>0){
+        const batch=Math.min(5,initialQueue);
+        for(let i=0;i<batch;i++)spawnIcon();
+        initialQueue-=batch;spawnTimer+=.045;spawned+=batch;
+      }else if(!raining&&phaseDropQueue<=0&&refillHold<=0&&icons.length<capacity*1.24&&(icons.length<target||needsFill)){
+        const batch=Math.min(pr.batch,Math.max(1,target-icons.length));
+        for(let i=0;i<batch;i++)spawnIcon(undefined,-42,dropPatternX(pr));
+        spawnTimer+=needsFill?pr.fillInterval:pr.interval;spawned+=batch;
+      }else break;
+    }
+    if(spawnTimer<-0.05)spawnTimer=0;
+    stepPhysics(icons,W,H,dt);cleanupSelected();updatePendingChain();
+    saveTimer+=dt;if(saveTimer>=.5){saveTimer=0;saveRun()} // autosave: closing the screen never loses the run
+    blastGrace=Math.max(0,blastGrace-dt);
+    // Simple, reliable overflow: the settled pile top (5th-highest icon,
+    // age>.8 so falling spawns don't count) stays above the deadline.
+    // No capacity/age/count gates -- those let the pile sit over the line
+    // forever on device. Blast grace still protects right after a clear.
+    const top=pileTopY(),threatened=blastGrace<=0&&top<deadlineY();
+    // Anti-exploit: danger only decays slowly, and only when the pile is
+    // safely below the line. Hovering near/over it holds the gauge, so
+    // clearing a couple of icons cannot reset survival indefinitely.
+    if(threatened)danger+=dt;
+    else if(top>deadlineY()+H*.07)danger=Math.max(0,danger-dt*.18);
+    if(danger>=OVERFLOW_SEC)gameOver();
+    // Softlock rescue: no connectable pair / wild / bomb for 1s -> wildify centre icon.
+    moveCheckTimer-=dt;
+    if(!over&&elapsed>3&&initialQueue===0&&icons.length>=12&&moveCheckTimer<=0){
+      moveCheckTimer=.5;
+      if(hasValidMove())noMoveTime=0;
+      else{
+        noMoveTime+=.5;
+        if(noMoveTime>=1){
+          noMoveTime=0;
+          let centre=null,bestD=Infinity;
+          for(const a of icons){if(a.dead||a.type==="bomb")continue;const d=Math.hypot(a.x-W/2,a.y-H/2);if(d<bestD){bestD=d;centre=a}}
+          if(centre){centre.type=icons.some(a=>a.type==="wild")&&icons.filter(a=>a.type==="wild").length>=2?"bomb":"wild";banner("DOPA救済!!","system");tone(880,.16,"triangle",.16,440);vibrate(60)}
+        }
+      }
+    }
+  }
+  for(const p of particles){p.life-=dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=1350*dt;p.vx*=.965}
+  particles=particles.filter(p=>p.life>0);
+  for(const r of rings){r.life-=dt;r.r+=r.vr*dt}
+  rings=rings.filter(r=>r.life>0);
+  for(const f of floats){f.life-=dt*1.05;f.y+=f.vy*dt;f.vy*=.94;f.pop=Math.max(0,(f.pop||0)-dt*4.2)}
+  floats=floats.filter(f=>f.life>0);
+  for(const sh of scoreShards){sh.life-=dt;sh.x+=sh.vx*dt;sh.y+=sh.vy*dt;sh.vy+=1500*dt;sh.vx*=.97;sh.rot+=sh.va*dt}
+  scoreShards=scoreShards.filter(sh=>sh.life>0);
+  displayScore+=(score-displayScore)*Math.min(1,dt*16);
+  if(Math.abs(score-displayScore)<1)displayScore=score;
+  shake*=Math.pow(.001,dt);if(shake<.15)shake=0;flash=Math.max(0,flash-dt*3.6);
+  hud();updateMeters(dt);draw(now);requestAnimationFrame(frame);
+}
+if(new URLSearchParams(location.search).has("playtest")){
+  window.__chain={get icons(){return icons},get elapsed(){return elapsed},get score(){return score},get over(){return over},get danger(){return danger},get gauge(){return gaugeRatio},get gaugeLabel(){return $("overflowLabel").textContent},get maxChain(){return maxChain},get fever(){return elapsed<feverUntil},get refillHold(){return refillHold},get pendingChain(){return pendingChain?{wave:pendingChain.wave,fireAt:pendingChain.fireAt,radius:pendingChain.radius}:null},get currentWave(){return currentWave},get phase(){return pressureAt(elapsed).phase},get pattern(){return pressureAt(elapsed).pattern},get phaseDropQueue(){return phaseDropQueue},get wilds(){return icons.filter(a=>a.type==="wild").length},get bombs(){return icons.filter(a=>a.type==="bomb").length},get sameRainType(){return sameRainType},get sameRainUntil(){return sameRainUntil},get sameRainCooldown(){return sameRainCooldown},get rainIcons(){return icons.filter(a=>a.rain).length},saveRun,restoreRun,get sleeping(){return icons.filter(a=>a.sleep).length},get selected(){return selected.map(a=>a.type+':'+Math.round(a.x)+','+Math.round(a.y))},get paused(){return paused},get pointer(){return pointer},ignitedIcons,chainMultiplier,chainScore,explodeWave,CHAIN_RADIUS,BOMB_CHAIN_RADIUS,CHAIN_WAVE_CAP,CHAIN_CLUSTER_MIN,CHAIN_WAVE_GAP,get W(){return W},get H(){return H},reset,sameRain,startRewardAd,pressureAt,capacityIcons,pileTopY,deadlineY};
+}
+new ResizeObserver(resize).observe(stage);
+resize();if(!restoreRun())reset();requestAnimationFrame(frame);
+</script>
+</body>
+</html>
